@@ -299,3 +299,13 @@
     t.innerHTML = '<div class="ticker-run">' + row + '<span aria-hidden="true">·</span></div><div class="ticker-run" aria-hidden="true">' + row.replace(/<a /g, '<a tabindex="-1" ') + '<span>·</span></div>';
   }
 })();
+
+/* Aparición suave de tarjetas al hacer scroll */
+(function () {
+  if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var els = document.querySelectorAll(".section .card, .section .step, .section .model, .index-grid .card, .feature-guide, .banner-ccs");
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -40px 0px" });
+  els.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
+  var grid = document.getElementById("productGrid");
+  if (grid) new MutationObserver(function () { grid.querySelectorAll(".card:not(.reveal)").forEach(function (el) { el.classList.add("reveal", "in"); }); }).observe(grid, { childList: true });
+})();
