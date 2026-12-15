@@ -410,12 +410,13 @@ def main():
         render_home(pages, "en")
     render_404()
     (DIST / "assets").mkdir(exist_ok=True)
-    css = (ASSETS / "base.css").read_text(encoding="utf-8") + "\n" + (ASSETS / "extra.css").read_text(encoding="utf-8")
+    css = (ASSETS / "base.css").read_text(encoding="utf-8") + "\n" + (ASSETS / "extra.css").read_text(encoding="utf-8") + "\n" + (ASSETS / "theme.css").read_text(encoding="utf-8")
     (DIST / "assets" / "site.css").write_text(css, encoding="utf-8")
     for f in ASSETS.iterdir():
         if f.suffix in (".js", ".svg", ".png", ".jpg"):
             shutil.copy(f, DIST / "assets" / f.name)
     shutil.copytree(ASSETS / "img", DIST / "assets" / "img", dirs_exist_ok=True)
+    shutil.copytree(ASSETS / "fonts", DIST / "assets" / "fonts", dirs_exist_ok=True)
     shutil.copy(ASSETS / "htaccess", DIST / ".htaccess")
     sitemap(pages)
     bad = check_links()
