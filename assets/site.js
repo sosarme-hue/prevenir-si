@@ -267,3 +267,35 @@
     $$("[data-cookies]").forEach(function (b) { b.addEventListener("click", banner); });
   }
 })();
+
+/* Portada: carrusel de fotos por tipo de seguro y cinta animada */
+(function () {
+  var S = window.SEGUROS, box = document.getElementById("heroSlides");
+  if (!S || !box) return;
+  var EN = document.documentElement.lang === "en", base = window.INS_BASE || "seguros/";
+  var pick = ["hogar", "salud", "coche", "viaje", "mascotas", "decesos", "negocio", "vida"];
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var list = pick.map(function (k) { return S.filter(function (p) { return p[4] && p[4].indexOf("/" + k + ".webp") > -1; })[0]; }).filter(Boolean);
+  if (list.length < 2) return;
+  box.innerHTML = list.map(function (p, i) {
+    return '<a class="slide' + (i ? "" : " on") + '" href="' + base + p[0] + '/" aria-hidden="' + (i ? "true" : "false") + '" tabindex="' + (i ? "-1" : "0") + '"><img src="' + p[4] + '" alt="" width="1200" height="600"' + (i ? ' loading="lazy"' : "") + '><span class="slide-cap"><small>' + (EN ? "Insurance explained" : "Seguro explicado") + "</small>" + esc(p[1]) + "</span></a>";
+  }).join("") + '<div class="dots">' + list.map(function (p, i) { return '<button type="button" aria-label="' + esc(p[1]) + '"' + (i ? "" : ' aria-current="true"') + "></button>"; }).join("") + "</div>";
+  var slides = box.querySelectorAll(".slide"), dots = box.querySelectorAll(".dots button"), n = 0, timer;
+  function go(k) {
+    slides[n].classList.remove("on"); slides[n].setAttribute("aria-hidden", "true"); slides[n].tabIndex = -1; dots[n].removeAttribute("aria-current");
+    n = (k + slides.length) % slides.length;
+    slides[n].classList.add("on"); slides[n].setAttribute("aria-hidden", "false"); slides[n].tabIndex = 0; dots[n].setAttribute("aria-current", "true");
+  }
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function play() { if (!still) { clearInterval(timer); timer = setInterval(function () { go(n + 1); }, 4500); } }
+  dots.forEach(function (d, i) { d.addEventListener("click", function () { go(i); play(); }); });
+  box.addEventListener("mouseenter", function () { clearInterval(timer); });
+  box.addEventListener("mouseleave", play);
+  box.addEventListener("focusin", function () { clearInterval(timer); });
+  play();
+  var t = document.getElementById("ticker");
+  if (t) {
+    var row = S.map(function (p) { return '<a href="' + base + p[0] + '/">' + esc(p[1]) + "</a>"; }).join('<span aria-hidden="true">·</span>');
+    t.innerHTML = '<div class="ticker-run">' + row + '<span aria-hidden="true">·</span></div><div class="ticker-run" aria-hidden="true">' + row.replace(/<a /g, '<a tabindex="-1" ') + '<span>·</span></div>';
+  }
+})();

@@ -118,3 +118,27 @@ details{padding:12px 0}
 .check{padding:9px 0}
 .footer{padding:36px 0 20px}
 @media(max-width:760px){.section{padding:34px 0}.hero{padding:30px 0}}
+/* Carrusel de portada */
+.slides{position:relative;aspect-ratio:2/1;border-radius:10px;overflow:hidden;margin-bottom:-24px;background:#d9e8e2}
+.slides .hero-photo{margin:0;border-radius:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;text-decoration:none}
+.slide.on{opacity:1;z-index:1}
+.slide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);transition:transform 6s ease}
+.slide.on img{transform:scale(1)}
+.slide-cap{position:absolute;left:14px;top:14px;background:#ffffffee;color:var(--ink);padding:7px 12px 8px;border-radius:6px;font-weight:700;font-size:15px;line-height:1.2}
+.slide-cap small{display:block;font-size:11px;font-weight:650;color:var(--green);letter-spacing:.3px}
+.dots{position:absolute;right:12px;top:14px;z-index:2;display:flex;gap:4px}
+.dots button{width:22px;height:22px;border:0;padding:0;background:none;display:grid;place-items:center}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#ffffff99;box-shadow:0 0 0 1px #0003}
+.dots button[aria-current]::after{background:#fff;width:10px;height:10px}
+/* Cinta de tipos de seguro */
+.ticker{background:var(--green);color:#fff;overflow:hidden;white-space:nowrap;padding:11px 0;font-size:15px}
+.ticker-track{display:flex;width:max-content;animation:tick 60s linear infinite}
+.ticker:hover .ticker-track,.ticker:focus-within .ticker-track{animation-play-state:paused}
+.ticker-run{display:flex;gap:18px;padding-right:18px;align-items:center}
+.ticker a{color:#fff;text-decoration:none;font-weight:600}
+.ticker a:hover{text-decoration:underline}
+.ticker span{color:#a9d9c3}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;flex-wrap:wrap}.ticker{white-space:normal}.slide,.slide img{transition:none}}
+@media(max-width:760px){.slides{margin-bottom:-30px}}
