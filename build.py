@@ -4,7 +4,8 @@
 Lee las páginas de src/ (Markdown con cabecera) y escribe la web en dist/.
 Uso: pip install markdown && python3 build.py
 """
-import html, json, re, shutil
+import hashlib, html, json, re, shutil
+VER = hashlib.md5(b"".join(p.read_bytes() for p in sorted(__import__("pathlib").Path(__file__).parent.joinpath("assets").glob("*.*")))).hexdigest()[:8]
 from pathlib import Path
 
 import markdown
@@ -197,7 +198,7 @@ def head(page, depth, extra_ld=None):
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}">{alt}
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}"><meta property="og:locale" content="{T[lang]['locale']}"><meta property="og:image" content="{SITE}/assets/og-prevenir.png">
-<link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{pre}assets/site.css">
+<link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{pre}assets/site.css?v={VER}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{ga}
 </head><body>"""
 
@@ -231,7 +232,7 @@ def footer(page, depth):
 <div><h3>{t['f_help']}</h3>{lk(t['f2'])}</div></div>
 <div class="footer-bottom"><div class="legal-links">{lk(t['f3'])}{ga_btn}</div>
 <p style="margin-top:18px">{t['fnote']}</p></div></div></footer>
-<script src="{pre}assets/site.js"></script>"""
+<script src="{pre}assets/site.js?v={VER}"></script>"""
 
 
 def crumbs(page, pages, depth):
@@ -389,7 +390,7 @@ def check_links():
         for h in re.findall(r'href="([^"#:]+)', f.read_text(encoding="utf-8")):
             if h.startswith(("http", "mailto")):
                 continue
-            tgt = (f.parent / h).resolve()
+            tgt = (f.parent / h.split("?")[0]).resolve()
             if tgt.is_dir():
                 tgt = tgt / "index.html"
             if not tgt.exists():
