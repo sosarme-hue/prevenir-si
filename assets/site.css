@@ -85,3 +85,36 @@ nav a[aria-current=page]{color:var(--green);font-weight:700}
 .hero-photo{width:100%;height:auto;display:block;aspect-ratio:2/1;object-fit:cover;border-radius:10px;margin-bottom:-24px;position:relative;z-index:0}
 .hero .policy{position:relative;z-index:1}
 @media(max-width:760px){.page-hero.has-img .wrap{grid-template-columns:1fr;gap:22px}.card-img{width:calc(100% + 40px);margin:0 -20px 16px}.hero-photo{margin-bottom:-30px}}
+/* Ajuste compacto: menos espacio entre líneas y bloques */
+body{line-height:1.45}
+p{margin-bottom:.65em}
+.prose{line-height:1.5;font-size:16.5px}
+.prose p{margin-bottom:.7em}
+.prose h2{margin:30px 0 10px}
+.prose h3{margin:20px 0 6px}
+.prose ul,.prose ol{margin:0 0 .8em}
+.prose li{margin-bottom:3px}
+.prose table{margin:12px 0 18px}
+th,td{padding:10px 12px}
+.prose blockquote,.prose .box{margin:16px 0}
+.summary{padding:20px 22px;margin-bottom:22px}
+.summary li{margin-bottom:3px}
+.section{padding:48px 0}
+.page-hero{padding:32px 0 28px}
+.page-hero h1{margin-bottom:10px}
+.hero{padding:52px 0 42px}
+h1{margin-bottom:18px}
+h2{margin-bottom:14px}
+h3{margin-bottom:8px}
+.card{padding:20px}
+.card-img{width:calc(100% + 40px);margin:0 -20px 14px}
+.category-card{min-height:0}
+.symbol{margin-bottom:10px}
+.related{padding:34px 0}
+.side li{margin-bottom:3px}
+.article{padding:14px 0}
+details{padding:12px 0}
+.glossary div{padding:14px 0}
+.check{padding:9px 0}
+.footer{padding:36px 0 20px}
+@media(max-width:760px){.section{padding:34px 0}.hero{padding:30px 0}}
