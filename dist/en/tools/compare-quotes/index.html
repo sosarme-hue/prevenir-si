@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare two insurance quotes · prevenir.si</title><meta name="description" content="A tool for comparing two insurance offers you already have: annual cost, excess and a list of cover and conditions to check point by point."><link rel="canonical" href="https://prevenir.si/en/tools/compare-quotes/"><link rel="alternate" hreflang="es" href="https://prevenir.si/herramientas/comparar-presupuestos/"><link rel="alternate" hreflang="en" href="https://prevenir.si/en/tools/compare-quotes/"><link rel="alternate" hreflang="x-default" href="https://prevenir.si/herramientas/comparar-presupuestos/">
+<meta property="og:type" content="website"><meta property="og:title" content="Compare two insurance quotes · prevenir.si"><meta property="og:description" content="A tool for comparing two insurance offers you already have: annual cost, excess and a list of cover and conditions to check point by point."><meta property="og:url" content="https://prevenir.si/en/tools/compare-quotes/"><meta property="og:locale" content="en_GB"><meta property="og:image" content="https://prevenir.si/assets/og-prevenir.png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "prevenir.si", "url": "https://prevenir.si/", "inLanguage": "en"}, {"@context": "https://schema.org", "@type": "Article", "headline": "Compare two insurance quotes", "description": "A tool for comparing two insurance offers you already have: annual cost, excess and a list of cover and conditions to check point by point.", "inLanguage": "en", "dateModified": "2026-12-15", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"}, "publisher": {"@type": "Organization", "name": "prevenir.si", "url": "https://prevenir.si/"}}]</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><span>Insurance explained in plain English, with local context.</span><span>Information portal · We do not sell insurance · <a class="lang" href="../../../herramientas/comparar-presupuestos/" hreflang="es" lang="es">Español</a></span></div></div>
+<header><div class="wrap bar"><a class="brand" href="../../../en/">prevenir<span>.si</span><small>Insurance, made clear</small></a><nav id="nav"><a href="../../../en/insurance/">Insurance</a><a href="../../../en/prevention/">Prevention</a><a href="../../../en/claims/">Claims</a><a href="../../../en/rights/">Your rights</a><a href="../../../en/tools/" aria-current=page>Tools</a><a href="../../../en/guides/">Guides</a><a href="../../../en/countries/">Your country</a><a class="lang-m" href="../../../herramientas/comparar-presupuestos/">Español</a></nav><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">Menu</button></div></header>
+<main id="main">
+<div class="wrap crumbs"><a href="../../../en/">Home</a> › <a href="../../../en/tools/">Tools</a> › <span>Compare quotes</span></div>
+<section class="page-hero"><div class="wrap"><div><div class="eyebrow">Tools</div><h1>Compare two insurance quotes</h1><p class="lead">A tool for comparing two insurance offers you already have: annual cost, excess and a list of cover and conditions to check point by point.</p></div></div></section>
+<div class="wrap article-grid"><article class="prose"><p>Enter the details of two offers you already have. The tool <strong>organises your data</strong>: it does not fetch quotes, check policies or pick a winner.</p>
+<div id="cmp">
+<div class="tool"><label>Currency<select id="currency"><option value="€">Euros (EUR)</option><option value="MXN">Mexican pesos (MXN)</option><option value="CLP">Chilean pesos (CLP)</option><option value="ARS">Argentine pesos (ARS)</option><option value="COP">Colombian pesos (COP)</option><option value="PEN">Peruvian soles (PEN)</option><option value="USD">US dollars (USD)</option></select></label></div>
+<div class="form-grid">
+<section class="quote"><h3>Quote A</h3><label>Label (no personal data)<input id="name-a" maxlength="40" placeholder="e.g. Option A" autocomplete="off"></label><div class="fields"><label>Premium amount<input id="amount-a" inputmode="decimal" placeholder="0"></label><label>Frequency<select id="period-a"><option value="1">Annual</option><option value="2">Every 6 months</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></label></div><div class="fields"><label>Extra charges in the year<input id="fees-a" inputmode="decimal" placeholder="0"></label><label>Excess<input id="ded-a" inputmode="decimal" placeholder="0"></label></div><label>Notes<textarea id="notes-a" maxlength="1000" placeholder="Differences you should confirm in writing."></textarea></label></section>
+<section class="quote"><h3>Quote B</h3><label>Label (no personal data)<input id="name-b" maxlength="40" placeholder="e.g. Option B" autocomplete="off"></label><div class="fields"><label>Premium amount<input id="amount-b" inputmode="decimal" placeholder="0"></label><label>Frequency<select id="period-b"><option value="1">Annual</option><option value="2">Every 6 months</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></label></div><div class="fields"><label>Extra charges in the year<input id="fees-b" inputmode="decimal" placeholder="0"></label><label>Excess<input id="ded-b" inputmode="decimal" placeholder="0"></label></div><label>Notes<textarea id="notes-b" maxlength="1000" placeholder="Differences you should confirm in writing."></textarea></label></section>
+</div>
+<div class="compare-output" id="costResult" role="status" aria-live="polite"></div>
+<div class="tool"><h3>Point by point</h3><p class="small">For each offer, mark whether the point is included, not included or you don't know. We will flag the differences.</p>
+<div class="tablewrap"><div class="tablewrap"><table><thead><tr><th>Point</th><th>A</th><th>B</th></tr></thead><tbody>
+<tr data-cmp-row><th>Same main cover</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>Sums insured or limits sufficient</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>No significant sub-limits</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>Acceptable exclusions</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>No waiting periods, or acceptable ones</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>24-hour assistance</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>Free choice (repairer, doctor, lawyer)</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+<tr data-cmp-row><th>Insurer checked with the DGSFP</th><td><select aria-label="A"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td><td><select aria-label="B"><option value="">—</option><option>Yes</option><option>No</option><option>Don't know</option></select></td></tr>
+</tbody></table></div></div><p id="cmpDiff" role="status" aria-live="polite" style="font-weight:600"></p></div>
+<div class="btn-row"><button class="btn secondary" id="resetQuotes" type="button">Clear</button><button class="btn secondary" type="button" data-print>Print or save as PDF</button></div>
+</div>
+
+<div class="box box-clave">
+<p><strong>Remember.</strong> Use the same currency and equivalent items. The calculation adds up the year's premiums and any extra charges you enter; it does not include excesses, co-payments or claim payments. The price difference does not tell you which offer protects you better.</p>
+</div>
+<h2 id="what-else-to-compare">What else to compare</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What to compare</th>
+<th>Useful question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cover</td>
+<td>Risks included, territory, people or property protected</td>
+<td>Does it cover the same situation in both offers?</td>
+</tr>
+<tr>
+<td>Sums insured and limits</td>
+<td>Amount per claim, person, service and year</td>
+<td>Are there sub-limits that change the protection?</td>
+</tr>
+<tr>
+<td>Excess</td>
+<td>Amount, percentage and when it applies</td>
+<td>How much could I end up paying myself?</td>
+</tr>
+<tr>
+<td>Exclusions and waiting periods</td>
+<td>What is not covered and when cover starts</td>
+<td>From when, and in which cases, am I protected?</td>
+</tr>
+<tr>
+<td>Renewal</td>
+<td>How the premium changes, who can refuse renewal</td>
+<td>What will happen next year?</td>
+</tr>
+</tbody>
+</table></div><p class="meta">Updated on 15 December 2026. Written by <a href="../../../en/about/">Alejandro Rosàs</a>. General information about Spain unless another country is stated; it is not advice and does not replace your policy terms. Spotted an error? Write to <a href="mailto:partenopides@gmail.com">partenopides@gmail.com</a>.</p></article><aside class="side"><div class="card"><h3>Related</h3><ul><li><a href="../../../en/guides/how-to-read-a-policy/">How to read a policy</a></li><li><a href="../../../en/guides/questions-before-buying/">Questions before buying</a></li><li><a href="../../../en/guides/before-you-renew/">Before you renew</a></li><li><a href="../../../en/tools/letter-templates/">Letter templates</a></li></ul></div><div class="card"><h3>Need to make a claim?</h3><p style="margin:0">See <a href="../../../en/claims/">what to do step by step</a> and <a href="../../../en/rights/complaining-to-your-insurer/">how to complain</a>.</p></div></aside></div>
+<section class="related"><div class="wrap"><h2>Keep reading</h2><div class="grid"><a class="card link-card" href="../../../en/tools/home-sum-insured-calculator/"><h3>Home calculator</h3><p>Estimate the cost of rebuilding your home and the value of its contents to check whether your buildings and contents sums insured are enough and avoid underinsurance.</p><span class="more">Read</span></a><a class="card link-card" href="../../../en/tools/home-inventory/"><h3>Home inventory</h3><p>Make a list of your belongings with their value and proof of purchase, and download it as a spreadsheet. It helps you set your contents sum insured and claim after a burglary, fire or flood.</p><span class="more">Read</span></a><a class="card link-card" href="../../../en/tools/renewal-calendar/"><h3>Renewal calendar</h3><p>List your policies and their expiry dates and get the deadline for giving notice if you don&#x27;t want to renew. Download it as reminders for your calendar.</p><span class="more">Read</span></a></div></div></section>
+</main><footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="../../../en/">prevenir<span>.si</span><small>Insurance, made clear</small></a><p style="margin-top:20px;max-width:390px">An information portal to understand insurance, with a focus on Spain. General information only: we do not sell insurance, compare insurers or give individual advice.</p><p style="margin-top:14px">From the same network:</p><div class="network"><a href="https://saberparainvertir.com/" rel="noopener" title="ahorro, inversión y finanzas personales">Saberparainvertir</a><a href="https://medpedia.net/" rel="noopener" title="red de enciclopedias médicas">Medpedia</a><a href="https://catdogpedia.com/" rel="noopener" title="perros y gatos">Catdogpedia</a><a href="https://leypedia.com/" rel="noopener" title="derecho explicado">Leypedia</a><a href="https://enciclopedias.si/" rel="noopener" title="todas las webs de la red">Enciclopedias.si</a><a href="https://guias.ai/" rel="noopener" title="guías locales de Cataluña">Guias.ai</a></div></div>
+<div><h3>Explore</h3><a href="../../../en/insurance/">Types of insurance</a><a href="../../../en/insurance/compulsory-insurance/">Compulsory insurance</a><a href="../../../en/prevention/">Risk prevention</a><a href="../../../en/tools/">Tools</a><a href="../../../en/guides/">Guides</a><a href="../../../en/glossary/">Glossary</a></div>
+<div><h3>Get help</h3><a href="../../../en/claims/">What to do after an incident</a><a href="../../../en/rights/">Your rights as a policyholder</a><a href="../../../en/rights/insurance-compensation-consortium/">Insurance Compensation Consortium</a><a href="../../../en/countries/">Official resources by country</a><a href="../../../en/faq/">FAQ</a></div></div>
+<div class="footer-bottom"><div class="legal-links"><a href="../../../en/about/">About us</a><a href="../../../en/editorial-policy/">Editorial policy and transparency</a><a href="../../../en/legal-notice/">Legal notice</a><a href="../../../en/privacy/">Privacy</a><a href="../../../en/cookies/">Cookies</a></div>
+<p style="margin-top:18px">Updated on 15 December 2026. This is general information and does not replace reading your policy or professional advice. Terms depend on each contract and each country.</p></div></div></footer>
+<script src="../../../assets/site.js"></script></body></html>
