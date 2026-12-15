@@ -309,3 +309,128 @@
   var grid = document.getElementById("productGrid");
   if (grid) new MutationObserver(function () { grid.querySelectorAll(".card:not(.reveal)").forEach(function (el) { el.classList.add("reveal", "in"); }); }).observe(grid, { childList: true });
 })();
+
+/* Buscador de toda la web */
+(function () {
+  var btn = document.getElementById("searchOpen");
+  if (!btn) return;
+  var EN = document.documentElement.lang === "en", pre = btn.getAttribute("data-pre") || "";
+  var idx = null, loading = null, sel = 0, hits = [];
+  var preview = !/prevenir\.si$/.test(location.hostname) && /index\.html$/.test(location.pathname);
+  var SYN = {
+    coche: ["auto", "vehiculo", "automovil", "moto", "trafico"], auto: ["coche", "vehiculo"], car: ["motor", "vehicle", "motorbike"],
+    baja: ["cancelar", "anular", "renovacion", "darse"], cancelar: ["baja", "anular"], cancel: ["cancelling", "renewal", "terminate"],
+    casa: ["hogar", "vivienda", "piso"], piso: ["hogar", "vivienda"], home: ["house", "flat", "household"],
+    dana: ["inundacion", "consorcio", "temporal", "riada"], inundacion: ["dana", "consorcio", "agua"], flood: ["floods", "consortium", "storm"],
+    perro: ["mascota", "perros", "animal"], gato: ["mascota"], dog: ["pet", "dogs"], cat: ["pet"],
+    medico: ["salud", "sanitario"], salud: ["medico", "sanitario"], health: ["medical"],
+    muerte: ["decesos", "vida", "fallecimiento"], funeral: ["decesos"], entierro: ["decesos"],
+    reclamar: ["reclamacion", "queja", "dgsfp", "defensor"], complaint: ["complaining", "ombudsman"],
+    robo: ["hurto", "ladrones", "allanamiento"], burglary: ["theft", "robbery"],
+    hipoteca: ["banco", "vinculado", "prestamo"], mortgage: ["bank", "loan"],
+    franquicia: ["deducible"], excess: ["deductible"], autonomo: ["negocio", "profesional"], freelance: ["business", "professional"]
+  };
+  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  var box = document.createElement("div");
+  box.className = "sx"; box.hidden = true;
+  box.innerHTML = '<div class="sx-panel" role="dialog" aria-modal="true" aria-label="' + (EN ? "Search" : "Buscar") + '"><div class="sx-bar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="sxq" type="search" autocomplete="off" spellcheck="false" placeholder="' + (EN ? "What do you want to know? e.g. cancel policy, flood, dog" : "¿Qué quieres saber? Ej.: dar de baja, DANA, perro, franquicia") + '"><button type="button" class="sx-close" aria-label="' + (EN ? "Close" : "Cerrar") + '">Esc</button></div><div class="sx-tags"></div><div class="sx-res" id="sxres" role="listbox"></div><div class="sx-foot">' + (EN ? "↑↓ to move · Enter to open · Esc to close" : "↑↓ para moverte · Intro para abrir · Esc para cerrar") + "</div></div>";
+  document.body.appendChild(box);
+  var q = box.querySelector("#sxq"), res = box.querySelector("#sxres"), tags = box.querySelector(".sx-tags");
+  var SUG = EN ? ["Cancel a policy", "Floods", "Dog liability", "Mortgage insurance", "Travel", "Excess", "Health questionnaire", "Burglary"] : ["Dar de baja", "DANA", "Perro", "Hipoteca", "Viaje", "Franquicia", "Olvido oncológico", "Robo en casa", "Infraseguro", "Patinete"];
+  tags.innerHTML = SUG.map(function (s) { return '<button type="button">' + esc(s) + "</button>"; }).join("");
+  tags.addEventListener("click", function (e) { if (e.target.tagName === "BUTTON") { q.value = e.target.textContent; run(); q.focus(); } });
+  function load() {
+    if (idx) return Promise.resolve(idx);
+    if (!loading) loading = fetch(pre + "assets/search-" + (EN ? "en" : "es") + ".json").then(function (r) { return r.json(); }).then(function (d) {
+      idx = d.map(function (p) { return { p: p, t: norm(p[1]), d: norm(p[2]), s: norm(p[3]), h: norm(p[4]), x: norm(p[5]) }; }); return idx;
+    });
+    return loading;
+  }
+  function score(it, terms) {
+    var total = 0;
+    for (var i = 0; i < terms.length; i++) {
+      var alts = terms[i], best = 0;
+      for (var j = 0; j < alts.length; j++) {
+        var w = alts[j], k = j ? 0.6 : 1, sc = 0;
+        if (it.t.indexOf(w) > -1) sc += (new RegExp("(^|\\W)" + w).test(it.t) ? 14 : 9);
+        if (it.h.indexOf(w) > -1) sc += 5;
+        if (it.d.indexOf(w) > -1) sc += 4;
+        if (it.s.indexOf(w) > -1) sc += 2;
+        var c = it.x.split(w).length - 1; if (c) sc += Math.min(6, 1 + c * 0.7);
+        best = Math.max(best, sc * k);
+      }
+      if (!best) return 0;
+      total += best;
+    }
+    return total;
+  }
+  function snippet(it, terms) {
+    var raw = it.p[5], n = it.x, pos = -1;
+    for (var i = 0; i < terms.length && pos < 0; i++) for (var j = 0; j < terms[i].length && pos < 0; j++) pos = n.indexOf(terms[i][j]);
+    if (pos < 0) return esc(it.p[2]);
+    var a = Math.max(0, pos - 70), b = Math.min(raw.length, pos + 150);
+    return (a ? "…" : "") + mark(raw.slice(a, b), terms) + (b < raw.length ? "…" : "");
+  }
+  function mark(text, terms) {
+    var n = norm(text), out = "", i = 0, words = [];
+    terms.forEach(function (t) { t.forEach(function (w) { if (w.length > 1) words.push(w); }); });
+    while (i < text.length) {
+      var hit = 0;
+      var st = !i || !/[a-z0-9ñ]/.test(n[i - 1]);
+      if (st) for (var k = 0; k < words.length; k++) if (n.substr(i, words[k].length) === words[k]) { hit = Math.max(hit, words[k].length); }
+      if (hit) { out += "<mark>" + esc(text.substr(i, hit)) + "</mark>"; i += hit; } else { out += esc(text[i]); i++; }
+    }
+    return out;
+  }
+  function href(u) { return pre + u + (preview ? "index.html" : ""); }
+  function run() {
+    var v = norm(q.value).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
+    if (!v) { res.innerHTML = '<p class="sx-empty">' + (EN ? "Type a word or pick a suggestion." : "Escribe una palabra o elige una sugerencia.") + "</p>"; hits = []; return; }
+    load().then(function (list) {
+      var stop = EN ? /^(the|a|an|of|to|in|on|for|and|or|my|is|what|how|do|i)$/ : /^(el|la|los|las|de|del|un|una|y|o|en|a|al|mi|que|como|por|para|se|es|lo)$/;
+      var terms = v.split(/\s+/).filter(function (w) { return w && !stop.test(w); }).map(function (w) {
+        var base = w.length > 4 ? w.replace(/(es|s)$/, "") : w;
+        return [base].concat(SYN[w] || SYN[base] || []);
+      });
+      if (!terms.length) return;
+      hits = list.map(function (it) { return { it: it, s: score(it, terms) }; }).filter(function (h) { return h.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 12);
+      sel = 0;
+      res.innerHTML = hits.length ? hits.map(function (h, i) {
+        var p = h.it.p;
+        return '<a class="sx-hit' + (i ? "" : " on") + '" role="option" href="' + href(p[0]) + '"><span class="sx-sec">' + esc(p[3] || (EN ? "Page" : "Página")) + "</span><strong>" + mark(p[1], terms) + "</strong><span class=\"sx-snip\">" + snippet(h.it, terms) + "</span></a>";
+      }).join("") : '<p class="sx-empty">' + (EN ? "No results. Try another word, e.g. “home”, “claim” or “renewal”." : "Sin resultados. Prueba con otra palabra, por ejemplo «hogar», «siniestro» o «renovar».") + "</p>";
+    });
+  }
+  function move(d) {
+    var a = res.querySelectorAll(".sx-hit"); if (!a.length) return;
+    a[sel].classList.remove("on"); sel = (sel + d + a.length) % a.length; a[sel].classList.add("on"); a[sel].scrollIntoView({ block: "nearest" });
+  }
+  var last = null;
+  function open(v) {
+    last = document.activeElement; box.hidden = false; document.documentElement.classList.add("sx-lock");
+    if (typeof v === "string") q.value = v;
+    load(); run(); setTimeout(function () { q.focus(); q.select(); }, 10);
+  }
+  function close() { box.hidden = true; document.documentElement.classList.remove("sx-lock"); if (last && last.focus) last.focus(); }
+  var tmr; q.addEventListener("input", function () { clearTimeout(tmr); tmr = setTimeout(run, 90); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") { var a = res.querySelectorAll(".sx-hit")[sel]; if (a) location.href = a.href; }
+  });
+  btn.addEventListener("click", function () { open(); });
+  box.querySelector(".sx-close").addEventListener("click", close);
+  box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !box.hidden) close();
+    var t = e.target.tagName;
+    if (box.hidden && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && !/INPUT|TEXTAREA|SELECT/.test(t)) { e.preventDefault(); open(); }
+  });
+  var hs = document.getElementById("heroSearch");
+  if (hs) {
+    var hi = hs.querySelector("input");
+    hs.addEventListener("submit", function (e) { e.preventDefault(); open(hi.value); });
+    hi.addEventListener("focus", function () { var v = hi.value; hi.value = ""; hi.blur(); open(v); });
+  }
+})();

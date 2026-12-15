@@ -218,7 +218,7 @@ def header(page, depth):
     tag = TAGLINE if lang == "es" else "Insurance, made clear"
     return f"""<a class="skip" href="#main">{'Saltar al contenido' if lang == 'es' else 'Skip to content'}</a>
 <div class="top"><div class="wrap"><span>{t['top1']}</span><span>{t['top2']} · {sw}</span></div></div>
-<header><div class="wrap bar"><a class="brand" href="{home_of(lang, pre)}">prevenir<span>.si</span><small>{tag}</small></a><nav id="nav">{links}<a class="lang-m" href="{pre}{url_of(other)}">{t['other']}</a></nav><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">{t['menu']}</button></div></header>"""
+<header><div class="wrap bar"><a class="brand" href="{home_of(lang, pre)}">prevenir<span>.si</span><small>{tag}</small></a><nav id="nav">{links}<a class="lang-m" href="{pre}{url_of(other)}">{t['other']}</a></nav><button class="search-btn" id="searchOpen" type="button" data-pre="{pre}" aria-label="{'Buscar en la web' if lang == 'es' else 'Search the site'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>{'Buscar' if lang == 'es' else 'Search'}</span><kbd>/</kbd></button><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">{t['menu']}</button></div></header>"""
 
 
 def footer(page, depth):
@@ -382,6 +382,25 @@ def sitemap(pages):
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
+
+def search_index(pages):
+    """Índice de búsqueda por idioma: [url, título, descripción, sección, encabezados, texto]."""
+    names = {k: n for v in SECTIONS.values() for k, n in v}
+    for lang in ("es", "en"):
+        out = []
+        for k, p in sorted(pages.items()):
+            if p["lang"] != lang or k in ("index", "en"):
+                continue
+            body = p["body"]
+            heads = " · ".join(re.sub(r"[*_`]", "", h).strip() for h in re.findall(r"^#{2,4}\s+(.+)$", body, re.M))
+            txt = re.sub(r"^:::.*$|^#{1,6}\s+|\[([^\]]*)\]\([^)]*\)|[*_`>|]|^-{3,}$|<[^>]+>", lambda m: m.group(1) or " ", body, flags=re.M)
+            txt = re.sub(r"\s+", " ", txt).strip()[:4000]
+            sec = names.get(p["section"], "")
+            if not sec and k.split("/")[-1] in ("glosario", "glossary"):
+                sec = "Glosario" if lang == "es" else "Glossary"
+            out.append([url_of(k), p.get("title", k), p.get("desc", ""), sec, heads, txt])
+        (DIST / "assets" / f"search-{lang}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
 def check_links():
     bad = []
     for f in DIST.rglob("*.html"):
@@ -420,6 +439,7 @@ def main():
     shutil.copytree(ASSETS / "fonts", DIST / "assets" / "fonts", dirs_exist_ok=True)
     shutil.copy(ASSETS / "htaccess", DIST / ".htaccess")
     sitemap(pages)
+    search_index(pages)
     bad = check_links()
     n_es = sum(1 for p in pages.values() if p["lang"] == "es")
     n_en = len(pages) - n_es
