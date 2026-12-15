@@ -21,16 +21,51 @@ UPDATED = "15 de diciembre de 2026"
 GA_ID = ""
 
 # Secciones: carpeta, título del menú, título de la portada de sección, entradilla
-SECTIONS = [
-    ("seguros", "Seguros"),
-    ("prevencion", "Prevención"),
-    ("siniestros", "Siniestros"),
-    ("derechos", "Tus derechos"),
-    ("herramientas", "Herramientas"),
-    ("guias", "Guías"),
-]
-NAV = SECTIONS + [("paises", "Tu país")]
-EXTRA_SECTIONS = ["paises", "proyecto"]
+SECTIONS = {
+    "es": [("seguros", "Seguros"), ("prevencion", "Prevención"), ("siniestros", "Siniestros"),
+           ("derechos", "Tus derechos"), ("herramientas", "Herramientas"), ("guias", "Guías"), ("paises", "Tu país")],
+    "en": [("en/insurance", "Insurance"), ("en/prevention", "Prevention"), ("en/claims", "Claims"),
+           ("en/rights", "Your rights"), ("en/tools", "Tools"), ("en/guides", "Guides"), ("en/countries", "Your country")],
+}
+PROJECT = {"es": "proyecto", "en": "en/project"}
+ALL_SECTIONS = {k for v in SECTIONS.values() for k, _ in v}
+
+T = {
+    "es": dict(top1="Información de seguros en español, con contexto local.", top2="Portal informativo · No vendemos seguros",
+               menu="Menú", home="Inicio", toc="En esta página", rel="Relacionado", more="Sigue leyendo", read="Leer",
+               resumen="En resumen", prevenir="Para prevenir", claim_t="¿Tienes un siniestro?",
+               claim=lambda p: f'Mira <a href="{p}siniestros/">qué hacer paso a paso</a> y <a href="{p}derechos/reclamar-a-la-aseguradora/">cómo reclamar</a>.',
+               meta=lambda p: (f'Actualizado el {UPDATED}. Escrito por <a href="{p}quien-esta-detras/">Alejandro Rosàs</a>. '
+                               f'Información general sobre España salvo que se indique otro país; no es asesoramiento ni sustituye las condiciones de tu póliza. '
+                               f'¿Has visto un error? Escríbenos a <a href="mailto:{MAIL}">{MAIL}</a>.'),
+               other="English", locale="es_ES", net="De la misma red:",
+               fdesc="Portal informativo para entender los seguros en español. Información general: no vendemos seguros, no comparamos aseguradoras ni damos asesoramiento individual.",
+               f_explore="Explora", f_help="Encuentra ayuda",
+               f1=[("seguros/", "Tipos de seguros"), ("seguros/obligatorios/", "Seguros obligatorios"), ("prevencion/", "Prevención de riesgos"), ("herramientas/", "Herramientas"), ("guias/", "Guías"), ("glosario/", "Glosario")],
+               f2=[("siniestros/", "Qué hacer ante un siniestro"), ("derechos/", "Tus derechos como asegurado"), ("derechos/consorcio-de-compensacion-de-seguros/", "Consorcio de Compensación"), ("paises/", "Recursos oficiales por país"), ("preguntas-frecuentes/", "Preguntas frecuentes")],
+               f3=[("quien-esta-detras/", "Quién está detrás"), ("criterio-editorial/", "Criterio editorial y transparencia"), ("aviso-legal/", "Aviso legal"), ("privacidad/", "Privacidad"), ("cookies/", "Cookies")],
+               cookies="Configurar cookies",
+               fnote=f"Actualizado el {UPDATED}. La información es general y no sustituye la lectura de tu póliza ni el consejo de un profesional. Las condiciones dependen de cada contrato y de cada país.",
+               nf_t="Página no encontrada", nf_h="Esta página no existe.",
+               nf_p='Puede que la dirección haya cambiado. Empieza por la <a href="/">portada</a>, los <a href="/seguros/">tipos de seguros</a> o <a href="/siniestros/">qué hacer ante un siniestro</a>.'),
+    "en": dict(top1="Insurance explained in plain English, with local context.", top2="Information portal · We do not sell insurance",
+               menu="Menu", home="Home", toc="On this page", rel="Related", more="Keep reading", read="Read",
+               resumen="In brief", prevenir="Prevention", claim_t="Need to make a claim?",
+               claim=lambda p: f'See <a href="{p}en/claims/">what to do step by step</a> and <a href="{p}en/rights/complaining-to-your-insurer/">how to complain</a>.',
+               meta=lambda p: (f'Updated on 15 December 2026. Written by <a href="{p}en/about/">Alejandro Rosàs</a>. '
+                               f'General information about Spain unless another country is stated; it is not advice and does not replace your policy terms. '
+                               f'Spotted an error? Write to <a href="mailto:{MAIL}">{MAIL}</a>.'),
+               other="Español", locale="en_GB", net="From the same network:",
+               fdesc="An information portal to understand insurance, with a focus on Spain. General information only: we do not sell insurance, compare insurers or give individual advice.",
+               f_explore="Explore", f_help="Get help",
+               f1=[("en/insurance/", "Types of insurance"), ("en/insurance/compulsory-insurance/", "Compulsory insurance"), ("en/prevention/", "Risk prevention"), ("en/tools/", "Tools"), ("en/guides/", "Guides"), ("en/glossary/", "Glossary")],
+               f2=[("en/claims/", "What to do after an incident"), ("en/rights/", "Your rights as a policyholder"), ("en/rights/insurance-compensation-consortium/", "Insurance Compensation Consortium"), ("en/countries/", "Official resources by country"), ("en/faq/", "FAQ")],
+               f3=[("en/about/", "About us"), ("en/editorial-policy/", "Editorial policy and transparency"), ("en/legal-notice/", "Legal notice"), ("en/privacy/", "Privacy"), ("en/cookies/", "Cookies")],
+               cookies="Cookie settings",
+               fnote="Updated on 15 December 2026. This is general information and does not replace reading your policy or professional advice. Terms depend on each contract and each country.",
+               nf_t="Page not found", nf_h="This page does not exist.",
+               nf_p='The address may have changed. Start from the <a href="/en/">home page</a>, the <a href="/en/insurance/">types of insurance</a> or <a href="/en/claims/">what to do after an incident</a>.'),
+}
 
 NETWORK = [
     ("Saberparainvertir", "https://saberparainvertir.com/", "ahorro, inversión y finanzas personales"),
@@ -57,38 +92,48 @@ def parse(path):
             if ":" in line:
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
-    for k in ("rel",):
-        if k in meta:
-            meta[k] = [x.strip() for x in meta[k].split(",") if x.strip()]
+    if "rel" in meta:
+        meta["rel"] = [x.strip() for x in meta["rel"].split(",") if x.strip()]
     meta.setdefault("orden", "50")
     return meta, body.strip()
 
 
 def load():
     pages = {}
-    for sec in [s for s, _ in SECTIONS] + EXTRA_SECTIONS:
-        d = SRC / sec
-        if not d.exists():
-            continue
-        for f in sorted(d.glob("*.md")):
+    for lang, base in (("es", SRC), ("en", SRC / "en")):
+        pre = "" if lang == "es" else "en/"
+        secs = [k for k, _ in SECTIONS[lang]] + [PROJECT[lang]]
+        for sec in secs:
+            d = base / sec[len(pre):]
+            if not d.exists():
+                continue
+            for f in sorted(d.glob("*.md")):
+                meta, body = parse(f)
+                slug = f.stem
+                if sec == PROJECT[lang]:
+                    if slug == "_index":
+                        continue
+                    key, section = pre + slug, ""
+                else:
+                    key = sec if slug == "_index" else f"{sec}/{slug}"
+                    section = sec
+                meta.update(key=key, section=section, body=body, lang=lang)
+                pages[key] = meta
+        for f in sorted(base.glob("*.md")):
             meta, body = parse(f)
-            slug = f.stem
-            key = sec if slug == "_index" else f"{sec}/{slug}"
-            if sec == "proyecto" and slug != "_index":
-                key = slug  # páginas del proyecto en la raíz: /aviso-legal/
-            meta["key"], meta["section"], meta["body"] = key, sec, body
+            key = (pre + f.stem) if f.stem != "index" else ("index" if lang == "es" else "en")
+            meta.update(key=key, section="", body=body, lang=lang)
             pages[key] = meta
-    for f in sorted(SRC.glob("*.md")):
-        meta, body = parse(f)
-        meta["key"], meta["section"], meta["body"] = f.stem, "", body
-        pages[f.stem] = meta
+    # equivalencias entre idiomas
+    for k, p in list(pages.items()):
+        if p["lang"] == "en" and p.get("es") in pages:
+            pages[p["es"]]["en"] = k
     return pages
 
 
 # ---------------------------------------------------------------- Markdown
 
 BOX = {"resumen": "summary", "alerta": "box box-alerta", "clave": "box box-clave", "prevenir": "box box-prevenir"}
-BOX_TITLE = {"resumen": "En resumen", "alerta": "", "clave": "", "prevenir": "Para prevenir"}
 
 
 def slugify(s):
@@ -97,31 +142,30 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-def md(text, depth):
-    """Convierte Markdown en HTML con cajas ::: y enlaces internos relativos."""
+def md(text, depth, lang):
+    t = T[lang]
     def box(m):
         kind, inner = m.group(1), m.group(2)
         cls = BOX.get(kind, "box")
-        title = BOX_TITLE.get(kind, "")
+        title = {"resumen": t["resumen"], "prevenir": t["prevenir"]}.get(kind, "")
         head = f'<div class="eyebrow">{title}</div>' if title else ""
         return f'\n<div class="{cls}" markdown="1">\n{head}\n\n{inner}\n\n</div>\n'
     text = re.sub(r"^::: *(\w+)\s*\n(.*?)\n:::\s*$", box, text, flags=re.S | re.M)
     h = markdown.markdown(text, extensions=["tables", "attr_list", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"slugify": lambda s, sep: slugify(s)}})
     h = re.sub(r"<table>", '<div class="tablewrap"><table>', h).replace("</table>", "</table></div>")
-    # enlaces internos escritos como /seccion/pagina/ -> relativos
     pre = "../" * depth
-    h = re.sub(r'href="/([^"]*)"', lambda m: f'href="{pre}{m.group(1)}"' if not m.group(1).startswith("/") else m.group(0), h)
+    h = re.sub(r'href="/([^"]*)"', lambda m: f'href="{pre}{m.group(1)}"', h)
     h = re.sub(r'href="(https?://[^"]+)"', r'href="\1" rel="noopener"', h)
     return h
 
 
-def toc(body_html):
+def toc(body_html, lang):
     items = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)
-    if len(items) < 3:
+    if len(items) < 3 or len(items) > 14:
         return ""
-    lis = "".join(f'<li><a href="#{i}">{re.sub("<[^>]+>", "", t)}</a></li>' for i, t in items)
-    return f'<div class="card"><h3>En esta página</h3><ol>{lis}</ol></div>'
+    lis = "".join(f'<li><a href="#{i}">{re.sub("<[^>]+>", "", x)}</a></li>' for i, x in items)
+    return f'<div class="card"><h3>{T[lang]["toc"]}</h3><ol>{lis}</ol></div>'
 
 
 # ---------------------------------------------------------------- plantilla
@@ -130,60 +174,107 @@ def url_of(key):
     return "" if key == "index" else f"{key}/"
 
 
-def head(title, desc, key, depth, extra_ld=None):
-    pre = depth if isinstance(depth, str) else "../" * depth
+def P(depth):
+    return depth if isinstance(depth, str) else "../" * depth
+
+
+def head(page, depth, extra_ld=None):
+    pre, lang, key = P(depth), page["lang"], page["key"]
+    title, desc = page["title"], page["desc"]
     canon = f"{SITE}/{url_of(key)}"
-    full = f"{title} · {NAME}" if key != "index" else f"{NAME} · {TAGLINE}"
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": "es"}]
+    full = f"{title} · {NAME}" if key not in ("index", "en") else f"{NAME} · {TAGLINE if lang == 'es' else 'Insurance, made clear'}"
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": lang}]
     if extra_ld:
         ld += extra_ld
-    ga = ""
-    if GA_ID:
-        ga = f'<script>window.GA_ID="{GA_ID}"</script>'
-    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(full)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}"><meta property="og:locale" content="es_ES"><meta property="og:image" content="{SITE}/assets/og-prevenir.png">
+    alt = ""
+    other = page.get("en") if lang == "es" else page.get("es")
+    if other:
+        es_url = f"{SITE}/{url_of(key if lang == 'es' else other)}"
+        en_url = f"{SITE}/{url_of(other if lang == 'es' else key)}"
+        alt = (f'<link rel="alternate" hreflang="es" href="{es_url}"><link rel="alternate" hreflang="en" href="{en_url}">'
+               f'<link rel="alternate" hreflang="x-default" href="{es_url}">')
+    ga = f'<script>window.GA_ID="{GA_ID}"</script>' if GA_ID else ""
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(full)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}">{alt}
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}"><meta property="og:locale" content="{T[lang]['locale']}"><meta property="og:image" content="{SITE}/assets/og-prevenir.png">
 <link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{pre}assets/site.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{ga}
 </head><body>"""
 
 
-def header(depth, current):
-    pre = depth if isinstance(depth, str) else "../" * depth
-    links = "".join(
-        f'<a href="{pre}{s}/"{" aria-current=page" if s == current else ""}>{t}</a>' for s, t in NAV)
-    return f"""<a class="skip" href="#main" style="position:absolute;left:-9999px">Saltar al contenido</a>
-<div class="top"><div class="wrap"><span>Información de seguros en español, con contexto local.</span><span>Portal informativo · No vendemos seguros</span></div></div>
-<header><div class="wrap bar"><a class="brand" href="{pre or './'}">prevenir<span>.si</span><small>{TAGLINE}</small></a><nav id="nav">{links}</nav><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">Menú</button></div></header>"""
+def home_of(lang, pre):
+    return (pre or "./") if lang == "es" else f"{pre}en/"
 
 
-def footer(depth):
-    pre = depth if isinstance(depth, str) else "../" * depth
+def header(page, depth):
+    pre, lang, t = P(depth), page["lang"], T[page["lang"]]
+    cur = page["section"]
+    links = "".join(f'<a href="{pre}{s}/"{" aria-current=page" if s == cur else ""}>{n}</a>' for s, n in SECTIONS[lang])
+    other = page.get("en") if lang == "es" else page.get("es")
+    if not other:
+        other = "en" if lang == "es" else "index"
+    sw = f'<a class="lang" href="{pre}{url_of(other)}" hreflang="{"en" if lang == "es" else "es"}" lang="{"en" if lang == "es" else "es"}">{t["other"]}</a>'
+    tag = TAGLINE if lang == "es" else "Insurance, made clear"
+    return f"""<a class="skip" href="#main">{'Saltar al contenido' if lang == 'es' else 'Skip to content'}</a>
+<div class="top"><div class="wrap"><span>{t['top1']}</span><span>{t['top2']} · {sw}</span></div></div>
+<header><div class="wrap bar"><a class="brand" href="{home_of(lang, pre)}">prevenir<span>.si</span><small>{tag}</small></a><nav id="nav">{links}<a class="lang-m" href="{pre}{url_of(other)}">{t['other']}</a></nav><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">{t['menu']}</button></div></header>"""
+
+
+def footer(page, depth):
+    pre, lang, t = P(depth), page["lang"], T[page["lang"]]
     net = "".join(f'<a href="{u}" rel="noopener" title="{esc(d)}">{n}</a>' for n, u, d in NETWORK)
-    ga_btn = '<button data-cookies>Configurar cookies</button>' if GA_ID else ""
-    return f"""<footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="{pre or './'}">prevenir<span>.si</span><small>{TAGLINE}</small></a><p style="margin-top:20px;max-width:390px">Portal informativo para entender los seguros en español. Información general: no vendemos seguros, no comparamos aseguradoras ni damos asesoramiento individual.</p><p style="margin-top:14px">De la misma red:</p><div class="network">{net}</div></div>
-<div><h3>Explora</h3><a href="{pre}seguros/">Tipos de seguros</a><a href="{pre}seguros/obligatorios/">Seguros obligatorios</a><a href="{pre}prevencion/">Prevención de riesgos</a><a href="{pre}herramientas/">Herramientas</a><a href="{pre}guias/">Guías</a><a href="{pre}glosario/">Glosario</a></div>
-<div><h3>Encuentra ayuda</h3><a href="{pre}siniestros/">Qué hacer ante un siniestro</a><a href="{pre}derechos/">Tus derechos como asegurado</a><a href="{pre}derechos/consorcio-de-compensacion-de-seguros/">Consorcio de Compensación</a><a href="{pre}paises/">Recursos oficiales por país</a><a href="{pre}preguntas-frecuentes/">Preguntas frecuentes</a></div></div>
-<div class="footer-bottom"><div class="legal-links"><a href="{pre}quien-esta-detras/">Quién está detrás</a><a href="{pre}criterio-editorial/">Criterio editorial y transparencia</a><a href="{pre}aviso-legal/">Aviso legal</a><a href="{pre}privacidad/">Privacidad</a><a href="{pre}cookies/">Cookies</a>{ga_btn}</div>
-<p style="margin-top:18px">Actualizado el {UPDATED}. La información es general y no sustituye la lectura de tu póliza ni el consejo de un profesional. Las condiciones dependen de cada contrato y de cada país.</p></div></div></footer>
+    ga_btn = f'<button data-cookies>{t["cookies"]}</button>' if GA_ID else ""
+    lk = lambda items: "".join(f'<a href="{pre}{u}">{n}</a>' for u, n in items)
+    tag = TAGLINE if lang == "es" else "Insurance, made clear"
+    return f"""<footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="{home_of(lang, pre)}">prevenir<span>.si</span><small>{tag}</small></a><p style="margin-top:20px;max-width:390px">{t['fdesc']}</p><p style="margin-top:14px">{t['net']}</p><div class="network">{net}</div></div>
+<div><h3>{t['f_explore']}</h3>{lk(t['f1'])}</div>
+<div><h3>{t['f_help']}</h3>{lk(t['f2'])}</div></div>
+<div class="footer-bottom"><div class="legal-links">{lk(t['f3'])}{ga_btn}</div>
+<p style="margin-top:18px">{t['fnote']}</p></div></div></footer>
 <script src="{pre}assets/site.js"></script>"""
 
 
 def crumbs(page, pages, depth):
-    pre = "../" * depth
-    parts = [f'<a href="{pre or "./"}">Inicio</a>']
+    pre, lang = P(depth), page["lang"]
+    parts = [f'<a href="{home_of(lang, pre)}">{T[lang]["home"]}</a>']
     sec = page["section"]
-    if sec and sec != "proyecto" and page["key"] != sec and sec in pages:
-        parts.append(f'<a href="{pre}{sec}/">{esc(pages[sec]["title"])}</a>')
+    if sec and page["key"] != sec and sec in pages:
+        parts.append(f'<a href="{pre}{sec}/">{esc(pages[sec].get("short", pages[sec]["title"]))}</a>')
     parts.append(f'<span>{esc(page.get("short", page["title"]))}</span>')
     return '<div class="wrap crumbs">' + " › ".join(parts) + "</div>"
 
 
-def card(p, depth, label=None):
-    pre = "../" * depth
-    lab = f'<div class="symbol">{esc(label)}</div>' if label else ""
-    return (f'<a class="card link-card" href="{pre}{url_of(p["key"])}">{lab}<h3>{esc(p.get("short", p["title"]))}</h3>'
-            f'<p>{esc(p["desc"])}</p><span class="more">Leer</span></a>')
+# Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
+IMG = {
+    "seguros": "portada", "seguros/hogar": "hogar", "seguros/salud": "salud", "seguros/vida": "vida",
+    "seguros/coche-y-moto": "coche", "seguros/viaje": "viaje", "seguros/accidentes": "accidentes",
+    "seguros/dependencia": "dependencia", "seguros/decesos": "decesos", "seguros/mascotas": "mascotas",
+    "seguros/alquiler-e-impago": "alquiler", "seguros/comunidad-de-propietarios": "comunidad",
+    "seguros/dental": "dental", "seguros/responsabilidad-civil-familiar-perros-y-caza": "rc-perros",
+    "seguros/negocio-y-comercio": "negocio", "seguros/responsabilidad-civil-profesional": "rc-profesional",
+    "seguros/ciberriesgos": "ciber", "seguros/obligatorios": "obligatorios",
+    "siniestros": "siniestros", "siniestros/inundacion-y-temporal": "siniestros",
+    "prevencion": "prevencion", "prevencion/agua-e-incendios-en-casa": "prevencion",
+    "prevencion/inundaciones-y-temporales": "siniestros", "prevencion/seguridad-vial": "coche",
+    "prevencion/viajar-seguro": "viaje", "prevencion/estafas-digitales": "ciber",
+    "prevencion/negocio-y-comercio": "negocio", "prevencion/robos-en-casa": "alquiler",
+    "derechos": "derechos", "derechos/dar-de-baja-un-seguro": "derechos",
+    "derechos/hipoteca-y-seguros-vinculados": "portada", "siniestros/accidente-de-trafico": "coche",
+    "siniestros/problemas-en-un-viaje": "viaje", "siniestros/robo-en-casa": "alquiler",
+}
+
+
+def img_of(p):
+    k = p["key"] if p["lang"] == "es" else p.get("es", "")
+    return IMG.get(k)
+
+
+def card(p, depth):
+    pre = P(depth)
+    im = img_of(p)
+    pic = f'<img class="card-img" src="{pre}assets/img/{im}.webp" alt="" loading="lazy" width="600" height="300">' if im else ""
+    return (f'<a class="card link-card{" has-img" if im else ""}" href="{pre}{url_of(p["key"])}">{pic}<h3>{esc(p.get("short", p["title"]))}</h3>'
+            f'<p>{esc(p["desc"])}</p><span class="more">{T[p["lang"]]["read"]}</span></a>')
 
 
 def children(pages, sec):
@@ -192,29 +283,30 @@ def children(pages, sec):
 
 
 def render_page(page, pages):
-    key = page["key"]
+    key, lang, t = page["key"], page["lang"], T[page["lang"]]
     depth = key.count("/") + 1
-    pre = "../" * depth
-    body = md(page["body"], depth)
+    pre = P(depth)
+    body = md(page["body"], depth, lang)
     ld = []
-    faqs = re.findall(r'<h3 id="[^"]+">(.*?\?)</h3>\s*<p>(.*?)</p>', body, re.S)
-    if page.get("faq") == "si" and faqs:
-        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": re.sub("<[^>]+>", "", q), "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in faqs]})
+    if page.get("faq") == "si":
+        faqs = re.findall(r'<h3 id="[^"]+">(.*?\?)</h3>\s*<p>(.*?)</p>', body, re.S)
+        if faqs:
+            ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": re.sub("<[^>]+>", "", q), "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in faqs]})
     ld.append({"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["desc"],
-               "inLanguage": "es", "dateModified": "2026-12-15", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
+               "inLanguage": lang, "dateModified": "2026-12-15", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
                "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}})
-    out = [head(page["title"], page["desc"], key, depth, ld), header(depth, page["section"]), '<main id="main">',
-           crumbs(page, pages, depth)]
-    eyebrow = page.get("eyebrow") or (pages[page["section"]]["title"] if page["section"] in pages and page["section"] != key else "")
-    out.append(f'<section class="page-hero"><div class="wrap"><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(page["title"])}</h1>'
-               f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p></div></section>')
-    is_index = key == page["section"] and key in [s for s, _ in SECTIONS] + ["paises"]
-    if is_index:
+    out = [head(page, depth, ld), header(page, depth), '<main id="main">', crumbs(page, pages, depth)]
+    sec = page["section"]
+    eyebrow = page.get("eyebrow") or (pages[sec].get("short", pages[sec]["title"]) if sec in pages and sec != key else "")
+    im = img_of(page)
+    pic = f'<img class="hero-img" src="{pre}assets/img/{im}.webp" alt="" width="1200" height="600">' if im else ""
+    out.append(f'<section class="page-hero{" has-img" if im else ""}"><div class="wrap"><div><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(page["title"])}</h1>'
+               f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p></div>{pic}</div></section>')
+    if key == sec and key in ALL_SECTIONS:
         out.append(f'<div class="wrap"><div class="prose" style="padding-top:35px">{body}</div>')
-        kids = children(pages, page["section"])
         groups = {}
-        for k in kids:
+        for k in children(pages, sec):
             groups.setdefault(k.get("grupo", ""), []).append(k)
         for g, items in groups.items():
             if g:
@@ -222,75 +314,85 @@ def render_page(page, pages):
             out.append('<div class="index-grid" style="padding-top:15px">' + "".join(card(k, depth) for k in items) + "</div>")
         out.append("</div>")
     else:
-        side = toc(body)
-        rel = [pages[r] for r in page.get("rel", []) if r in pages]
+        side = toc(body, lang)
+        rel = [pages[r if lang == "es" else r] for r in page.get("rel", []) if r in pages]
         if rel:
-            side += '<div class="card"><h3>Relacionado</h3><ul>' + "".join(
+            side += f'<div class="card"><h3>{t["rel"]}</h3><ul>' + "".join(
                 f'<li><a href="{pre}{url_of(r["key"])}">{esc(r.get("short", r["title"]))}</a></li>' for r in rel) + "</ul></div>"
-        side += f'<div class="card"><h3>¿Tienes un siniestro?</h3><p style="margin:0">Mira <a href="{pre}siniestros/">qué hacer paso a paso</a> y <a href="{pre}derechos/reclamar-a-la-aseguradora/">cómo reclamar</a>.</p></div>'
-        meta = (f'<p class="meta">Actualizado el {UPDATED}. Escrito por <a href="{pre}quien-esta-detras/">Alejandro Rosàs</a>. '
-                f'Información general sobre España salvo que se indique otro país; no es asesoramiento ni sustituye las condiciones de tu póliza. '
-                f'¿Has visto un error? Escríbenos a <a href="mailto:{MAIL}">{MAIL}</a>.</p>')
-        out.append(f'<div class="wrap article-grid"><article class="prose">{body}{meta}</article><aside class="side">{side}</aside></div>')
-        sibs = [p for p in children(pages, page["section"]) if p["key"] != key][:6] if page["section"] not in ("", "proyecto") else []
+        side += f'<div class="card"><h3>{t["claim_t"]}</h3><p style="margin:0">{t["claim"](pre)}</p></div>'
+        out.append(f'<div class="wrap article-grid"><article class="prose">{body}<p class="meta">{t["meta"](pre)}</p></article><aside class="side">{side}</aside></div>')
+        sibs = [p for p in children(pages, sec) if p["key"] != key][:3] if sec else []
         if sibs:
-            out.append('<section class="related"><div class="wrap"><h2>Sigue leyendo</h2><div class="grid">' +
-                       "".join(card(s, depth) for s in sibs[:3]) + "</div></div></section>")
-    out.append("</main>" + footer(depth) + "</body></html>")
+            out.append(f'<section class="related"><div class="wrap"><h2>{t["more"]}</h2><div class="grid">' +
+                       "".join(card(x, depth) for x in sibs) + "</div></div></section>")
+    out.append("</main>" + footer(page, depth) + "</body></html>")
     write(key, "\n".join(out))
 
 
 def write(key, content):
-    path = DIST / (url_of(key) + "index.html" if key != "index" else "index.html")
+    path = DIST / ("index.html" if key == "index" else url_of(key) + "index.html")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
 
 # ---------------------------------------------------------------- portada
 
-def render_home(pages):
-    tpl = (SRC / "_portada.html").read_text(encoding="utf-8")
-    seguros = children(pages, "seguros")
-    data = [[p["key"].split("/")[1], p.get("short", p["title"]), p["desc"], p.get("filtro", "personas")] for p in seguros if p.get("filtro")]
-    def cards(sec, n=6):
-        return "".join(card(p, 0) for p in children(pages, sec)[:n])
+def render_home(pages, lang):
+    key = "index" if lang == "es" else "en"
+    page = pages[key]
+    depth = 0 if lang == "es" else 1
+    tpl = (SRC / ("_portada.html" if lang == "es" else "en/_home.html")).read_text(encoding="utf-8")
+    sec = lambda name: SECTIONS[lang][[s for s, _ in SECTIONS["es"]].index(name)][0]
+    seguros = children(pages, sec("seguros"))
+    data = [[p["key"].split("/")[-1], p.get("short", p["title"]), p["desc"], p.get("filtro"),
+             (P(depth) + "assets/img/" + img_of(p) + ".webp") if img_of(p) else ""] for p in seguros if p.get("filtro")]
+    cards = lambda name, n: "".join(card(p, depth) for p in children(pages, sec(name))[:n])
     tpl = (tpl.replace("{{SEGUROS_JSON}}", json.dumps(data, ensure_ascii=False))
               .replace("{{PREVENCION}}", cards("prevencion", 6))
               .replace("{{DERECHOS}}", cards("derechos", 3))
-              .replace("{{HERRAMIENTAS}}", cards("herramientas", 6)))
+              .replace("{{HERRAMIENTAS}}", cards("herramientas", 6))
+              .replace("{{PRE}}", P(depth)))
     ld = [{"@context": "https://schema.org", "@type": "Organization", "name": NAME, "url": SITE + "/", "email": MAIL}]
-    out = head(NAME, pages["index"]["desc"], "index", 0, ld) + header(0, "") + tpl + footer(0) + "</body></html>"
-    write("index", out)
+    write(key, head(page, depth, ld) + header(page, depth) + tpl + footer(page, depth) + "</body></html>")
 
 
-def render_404(pages):
-    out = (head("Página no encontrada", "La página que buscas no existe o ha cambiado de dirección.", "404", "/") + header("/", "") +
-           '<main id="main"><section class="page-hero"><div class="wrap"><div class="eyebrow">Error 404</div><h1>Esta página no existe.</h1>'
-           '<p class="lead">Puede que la dirección haya cambiado. Empieza por la <a href="/">portada</a>, los <a href="/seguros/">tipos de seguros</a> o <a href="/siniestros/">qué hacer ante un siniestro</a>.</p></div></section></main>'
-           + footer("/") + "</body></html>")
-    (DIST / "404.html").write_text(out, encoding="utf-8")
+def render_404():
+    for lang, fname in (("es", "404.html"), ("en", "en/404.html")):
+        t = T[lang]
+        page = {"key": "404", "lang": lang, "section": "", "title": t["nf_t"], "desc": t["nf_t"]}
+        out = (head(page, "/") + header(page, "/") +
+               f'<main id="main"><section class="page-hero"><div class="wrap"><div class="eyebrow">Error 404</div><h1>{t["nf_h"]}</h1>'
+               f'<p class="lead">{t["nf_p"]}</p></div></section></main>' + footer(page, "/") + "</body></html>")
+        (DIST / fname).parent.mkdir(parents=True, exist_ok=True)
+        (DIST / fname).write_text(out.replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'), encoding="utf-8")
 
 
 def sitemap(pages):
-    urls = [SITE + "/"] + [f"{SITE}/{url_of(k)}" for k in sorted(pages) if k != "index"]
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"<url><loc>{u}</loc><lastmod>2026-12-15</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    def alt(p):
+        o = p.get("en") if p["lang"] == "es" else p.get("es")
+        if not o:
+            return ""
+        es_k, en_k = (p["key"], o) if p["lang"] == "es" else (o, p["key"])
+        return (f'<xhtml:link rel="alternate" hreflang="es" href="{SITE}/{url_of(es_k)}"/>'
+                f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{url_of(en_k)}"/>')
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>2026-12-15</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
     (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
-def check_links(pages):
+def check_links():
     bad = []
     for f in DIST.rglob("*.html"):
         if f.name == "404.html":
             continue
-        for h in re.findall(r'href="([^"#:]+)"', f.read_text(encoding="utf-8")):
-            if h.startswith("http") or h.startswith("mailto"):
+        for h in re.findall(r'href="([^"#:]+)', f.read_text(encoding="utf-8")):
+            if h.startswith(("http", "mailto")):
                 continue
-            t = (f.parent / h).resolve()
-            if t.is_dir():
-                t = t / "index.html"
-            if not t.exists():
+            tgt = (f.parent / h).resolve()
+            if tgt.is_dir():
+                tgt = tgt / "index.html"
+            if not tgt.exists():
                 bad.append((str(f.relative_to(DIST)), h))
     return bad
 
@@ -301,20 +403,26 @@ def main():
     DIST.mkdir()
     pages = load()
     for p in pages.values():
-        if p["key"] != "index":
+        if p["key"] not in ("index", "en"):
             render_page(p, pages)
-    render_home(pages)
-    render_404(pages)
+    render_home(pages, "es")
+    if "en" in pages:
+        render_home(pages, "en")
+    render_404()
     (DIST / "assets").mkdir(exist_ok=True)
     css = (ASSETS / "base.css").read_text(encoding="utf-8") + "\n" + (ASSETS / "extra.css").read_text(encoding="utf-8")
     (DIST / "assets" / "site.css").write_text(css, encoding="utf-8")
     for f in ASSETS.iterdir():
         if f.suffix in (".js", ".svg", ".png", ".jpg"):
             shutil.copy(f, DIST / "assets" / f.name)
+    shutil.copytree(ASSETS / "img", DIST / "assets" / "img", dirs_exist_ok=True)
     shutil.copy(ASSETS / "htaccess", DIST / ".htaccess")
     sitemap(pages)
-    bad = check_links(pages)
-    print(f"{len(pages)} páginas · {len(bad)} enlaces rotos")
+    bad = check_links()
+    n_es = sum(1 for p in pages.values() if p["lang"] == "es")
+    n_en = len(pages) - n_es
+    missing = [k for k, p in pages.items() if p["lang"] == "es" and not p.get("en")]
+    print(f"{n_es} páginas ES · {n_en} páginas EN · {len(bad)} enlaces rotos · {len(missing)} sin traducción")
     for b in bad[:40]:
         print("  roto:", *b)
 
