@@ -447,3 +447,14 @@
     hi.addEventListener("focus", function () { var v = hi.value; hi.value = ""; hi.blur(); open(v); });
   }
 })();
+
+/* Aviso de ámbito junto a los resultados de herramientas con plazos, derechos o reclamaciones */
+(function () {
+  var EN = document.documentElement.lang === "en";
+  var txt = EN ? "<strong>Applicable jurisdiction: Spain.</strong> Insurance rules and deadlines may differ in other countries." : "<strong>Ámbito de aplicación: España.</strong> Los plazos pueden variar según el país, el tipo de seguro y las condiciones contractuales.";
+  ["#ren", "#cartas", "#hogarResult"].forEach(function (sel) {
+    var el = document.querySelector(sel); if (!el) return;
+    var p = document.createElement("p"); p.className = "juris"; p.innerHTML = txt;
+    el.parentNode.insertBefore(p, el.nextSibling);
+  });
+})();
