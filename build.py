@@ -16,7 +16,7 @@ SITE = "https://prevenir.si"
 NAME = "prevenir.si"
 TAGLINE = "Seguros, con las cosas claras"
 MAIL = "partenopides@gmail.com"
-UPDATED = "15 de diciembre de 2026"
+UPDATED = "18 de diciembre de 2026"
 # Identificador de Google Analytics de prevenir.si. Vacío: no se carga Analytics
 # ni se muestra el aviso de cookies (la web no usa cookies no necesarias).
 GA_ID = ""
@@ -53,7 +53,7 @@ T = {
                menu="Menu", home="Home", toc="On this page", rel="Related", more="Keep reading", read="Read",
                resumen="In brief", prevenir="Prevention", claim_t="Need to make a claim?",
                claim=lambda p: f'See <a href="{p}en/claims/">what to do step by step</a> and <a href="{p}en/rights/complaining-to-your-insurer/">how to complain</a>.',
-               meta=lambda p: (f'Updated on 15 December 2026. Written by <a href="{p}en/about/">Alejandro Rosàs</a>. '
+               meta=lambda p: (f'Updated on 18 December 2026. Written by <a href="{p}en/about/">Alejandro Rosàs</a>. '
                                f'General information about Spain unless another country is stated; it is not advice and does not replace your policy terms. '
                                f'Spotted an error? Write to <a href="mailto:{MAIL}">{MAIL}</a>.'),
                other="Español", locale="en_GB", net="From the same network:",
@@ -63,7 +63,7 @@ T = {
                f2=[("en/claims/", "What to do after an incident"), ("en/rights/", "Your rights as a policyholder"), ("en/rights/insurance-compensation-consortium/", "Insurance Compensation Consortium"), ("en/countries/", "Official resources by country"), ("en/faq/", "FAQ")],
                f3=[("en/about/", "About us"), ("en/editorial-policy/", "Editorial policy and transparency"), ("en/legal-notice/", "Legal notice"), ("en/privacy/", "Privacy"), ("en/cookies/", "Cookies")],
                cookies="Cookie settings",
-               fnote="Updated on 15 December 2026. This is general information and does not replace reading your policy or professional advice. Terms depend on each contract and each country.",
+               fnote="Updated on 18 December 2026. This is general information and does not replace reading your policy or professional advice. Terms depend on each contract and each country.",
                nf_t="Page not found", nf_h="This page does not exist.",
                nf_p='The address may have changed. Start from the <a href="/en/">home page</a>, the <a href="/en/insurance/">types of insurance</a> or <a href="/en/claims/">what to do after an incident</a>.'),
 }
@@ -130,6 +130,96 @@ def load():
         if p["lang"] == "en" and p.get("es") in pages:
             pages[p["es"]]["en"] = k
     return pages
+
+
+
+# ---------------------------------------------------------------- fuentes y revisión
+
+BOE = "https://www.boe.es/buscar/act.php?id="
+LAWS = [  # (patrón, url, organismo)
+    (r"(?:Ley|Law) 50/1980", BOE + "BOE-A-1980-22501", "dgsfp"),
+    (r"Real Decreto Legislativo 8/2004|Royal Legislative Decree 8/2004", BOE + "BOE-A-2004-18911", "dgsfp"),
+    (r"Real Decreto Legislativo 7/2004|Royal Legislative Decree 7/2004", BOE + "BOE-A-2004-18910", "ccs"),
+    (r"Real Decreto 300/2004|Royal Decree 300/2004", BOE + "BOE-A-2004-3373", "ccs"),
+    (r"Real Decreto 63/1994|Royal Decree 63/1994", BOE + "BOE-A-1994-3565", "dgsfp"),
+    (r"Real Decreto-ley 5/2023|Royal Decree-law 5/2023", BOE + "BOE-A-2023-15135", "dgsfp"),
+    (r"Real Decreto-ley 3/2020|Royal Decree-law 3/2020", BOE + "BOE-A-2020-1651", "dgsfp"),
+    (r"Orden ECO/734/2004", BOE + "BOE-A-2004-5290", "dgsfp"),
+    (r"Orden ECC/2502/2012", BOE + "BOE-A-2012-14363", "dgsfp"),
+    (r"(?:Ley|Law) 5/2019", BOE + "BOE-A-2019-3814", "bde"),
+    (r"(?:Ley|Law) 2/1981", BOE + "BOE-A-1981-8598", "bde"),
+    (r"(?:Ley|Law) 5/2025", BOE + "BOE-A-2025-15424", "dgsfp"),
+    (r"(?:Ley|Law) 49/1960", BOE + "BOE-A-1960-10906", ""),
+    (r"(?:Ley|Law) 22/2007", BOE + "BOE-A-2007-13411", "dgsfp"),
+    (r"Código Civil|Civil Code", BOE + "BOE-A-1889-4763", ""),
+    (r"(?:Ley|Law) 7/2023", BOE + "BOE-A-2023-7936", ""),
+    (r"(?:Ley|Law) 50/1999", BOE + "BOE-A-1999-24419", ""),
+    (r"(?:Ley|Law) 39/2006", BOE + "BOE-A-2006-21990", ""),
+    (r"(?:Ley|Law) 35/2006", BOE + "BOE-A-2006-20764", ""),
+    (r"(?:Ley|Law) 31/1995", BOE + "BOE-A-1995-24292", ""),
+    (r"(?:Ley|Law) 29/1994", BOE + "BOE-A-1994-26003", ""),
+    (r"(?:Ley|Law) 20/2015", BOE + "BOE-A-2015-7897", "dgsfp"),
+    (r"(?:Ley|Law) 2/1974", BOE + "BOE-A-1974-289", ""),
+    (r"(?:Ley|Law) 15/2022", BOE + "BOE-A-2022-11589", ""),
+    (r"(?:Ley|Law) 38/1999", BOE + "BOE-A-1999-21567", ""),
+    (r"Reglamento General de Protección de Datos|General Data Protection Regulation", "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679", ""),
+]
+ORGS = {
+    "dgsfp": ("Dirección General de Seguros y Fondos de Pensiones", "Directorate General of Insurance and Pension Funds (DGSFP)", "https://dgsfp.mineco.gob.es/"),
+    "ccs": ("Consorcio de Compensación de Seguros", "Insurance Compensation Consortium (Consorcio)", "https://www.consorseguros.es/"),
+    "bde": ("Banco de España (Portal del Cliente Bancario)", "Banco de España (Bank Customer Portal)", "https://clientebancario.bde.es/"),
+}
+REVIEWED = "2026-12-18"
+
+
+def sources(body, lang):
+    m = re.search(r"^## (Fuentes|Sources)\s*$", body, re.M)
+    if not m:
+        return body
+    start = m.end()
+    nxt = re.search(r"^## ", body[start:], re.M)
+    end = start + nxt.start() if nxt else len(body)
+    sec = body[start:end]
+    orgs = []
+    out = []
+    for line in sec.split("\n"):
+        if re.match(r"^\d+\. ", line) and "](" not in line.split(":", 1)[0]:
+            for pat, url, org in LAWS:
+                mm = re.search(pat, line)
+                if mm and "](" + url not in line:
+                    line = line[:mm.start()] + f"[{mm.group(0)}]({url})" + line[mm.end():]
+                    if org and org not in orgs:
+                        orgs.append(org)
+            if "](https://www.boe.es" in line or "](https://eur-lex" in line:
+                line = line.replace(" (BOE).", ".").replace(" (BOE)", "")
+        for k, v in ORGS.items():
+            if v[2] in line and k not in orgs:
+                orgs.append(k)
+        out.append(line)
+    if not orgs:
+        orgs = ["dgsfp"]
+    es = lang == "es"
+    org_txt = "; ".join(f"[{ORGS[o][0 if es else 1]}]({ORGS[o][2]})" for o in orgs)
+    if es:
+        title = "## Fuentes y revisión"
+        intro = "Normativa aplicable (los enlaces llevan al texto consolidado oficial del BOE):"
+        review = ("\n\n**Revisión**\n\n"
+                  f"- **País de aplicación:** España.\n"
+                  f"- **Organismo de referencia:** {org_txt}.\n"
+                  f"- **Autor del contenido:** Alejandro Rosàs Navarro.\n"
+                  f"- **Última revisión:** 18 de diciembre de 2026.\n"
+                  f"- **Revisión jurídica externa:** pendiente. Este texto es divulgativo y no sustituye el asesoramiento de un profesional ni lo que diga tu póliza.\n")
+    else:
+        title = "## Sources and review"
+        intro = "Applicable law (links go to the official consolidated text in the BOE, Spain's official gazette):"
+        review = ("\n\n**Review**\n\n"
+                  f"- **Applicable jurisdiction:** Spain.\n"
+                  f"- **Reference body:** {org_txt}.\n"
+                  f"- **Author:** Alejandro Rosàs Navarro.\n"
+                  f"- **Last reviewed:** 18 December 2026.\n"
+                  f"- **External legal review:** pending. This is general information, not legal advice, and your policy wording prevails.\n")
+    new = "\n\n" + intro + "\n" + "\n".join(out).rstrip() + review + "\n"
+    return body[:m.start()] + title + new + body[end:]
 
 
 # ---------------------------------------------------------------- Markdown
@@ -287,7 +377,7 @@ def render_page(page, pages):
     key, lang, t = page["key"], page["lang"], T[page["lang"]]
     depth = key.count("/") + 1
     pre = P(depth)
-    body = md(page["body"], depth, lang)
+    body = md(sources(page["body"], lang), depth, lang)
     ld = []
     if page.get("faq") == "si":
         faqs = re.findall(r'<h3 id="[^"]+">(.*?\?)</h3>\s*<p>(.*?)</p>', body, re.S)
@@ -295,7 +385,7 @@ def render_page(page, pages):
             ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": re.sub("<[^>]+>", "", q), "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in faqs]})
     ld.append({"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["desc"],
-               "inLanguage": lang, "dateModified": "2026-12-15", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
+               "inLanguage": lang, "dateModified": "2026-12-18", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
                "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}})
     out = [head(page, depth, ld), header(page, depth), '<main id="main">', crumbs(page, pages, depth)]
     sec = page["section"]
@@ -377,7 +467,7 @@ def sitemap(pages):
         return (f'<xhtml:link rel="alternate" hreflang="es" href="{SITE}/{url_of(es_k)}"/>'
                 f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{url_of(en_k)}"/>')
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>2026-12-15</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
+           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>2026-12-18</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
     (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
