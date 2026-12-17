@@ -102,7 +102,7 @@
     };
     var cmp = function () {
       var cur = $("#currency").value, A = cost("a"), B = cost("b"), out = "";
-      if ((A !== null && isNaN(A)) || (B !== null && isNaN(B))) { $("#costResult").innerHTML = "<p>" + L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers equal to or greater than zero.") + "</p>"; return; }
+      if ((A !== null && Number.isNaN(A)) || (B !== null && Number.isNaN(B))) { $("#costResult").innerHTML = "<p>" + L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers equal to or greater than zero.") + "</p>"; return; }
       [["a", A], ["b", B]].forEach(function (x) {
         if (x[1]) { var l = $("#name-" + x[0]).value.trim() || L("Presupuesto ", "Quote ") + x[0].toUpperCase(); out += "<div><small>" + esc(l) + "</small><strong>" + fmt(x[1].y, cur) + "</strong><p>" + L("Coste anual", "Annual cost") + (x[1].d !== null ? L(" · franquicia ", " · excess ") + fmt(x[1].d, cur) : "") + "</p></div>"; }
       });
@@ -168,6 +168,15 @@
   /* ---------- Herramienta: calendario de renovaciones ---------- */
   if ($("#ren")) {
     var rb = $("#renBody");
+    /* Resta meses sin desbordar: si el día no existe en el mes destino, se usa el último día de ese mes (31/03 -> 28/02) */
+    var minusMonths = function (d, m) {
+      var y = d.getFullYear(), mo = d.getMonth() - m, day = d.getDate();
+      var last = new Date(y, mo + 1, 0).getDate();
+      return new Date(y, mo, Math.min(day, last));
+    };
+    var minusDays = function (d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); };
+    var parseD = function (s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    var icsD = function (v) { return v.getFullYear() + String(v.getMonth() + 1).padStart(2, "0") + String(v.getDate()).padStart(2, "0"); };
     var addR = function () {
       var tr = document.createElement("tr");
       tr.innerHTML = EN ? '<td><input aria-label="Policy" placeholder="Home"></td><td><input aria-label="Insurer" placeholder="Insurer"></td><td><input type="date" aria-label="Renewal date"></td><td><input aria-label="Annual premium" inputmode="decimal" placeholder="0" data-prima></td><td data-aviso></td><td><button class="close" type="button" aria-label="Remove row">×</button></td>' : '<td><input aria-label="Seguro" placeholder="Hogar"></td><td><input aria-label="Entidad" placeholder="Aseguradora"></td><td><input type="date" aria-label="Fecha de vencimiento"></td><td><input aria-label="Prima anual" inputmode="decimal" placeholder="0" data-prima></td><td data-aviso></td><td><button class="close" type="button" aria-label="Quitar fila">×</button></td>';
@@ -179,9 +188,9 @@
         var d = $("input[type=date]", tr).value, cell = $("[data-aviso]", tr), p = num($("[data-prima]", tr));
         if (p && !isNaN(p)) t += p;
         if (!d) { cell.textContent = ""; return; }
-        var v = new Date(d + "T00:00:00"), lim = new Date(v); lim.setMonth(lim.getMonth() - 1);
+        var v = parseD(d), lim = minusMonths(v, 1);
         var dias = Math.round((lim - today) / 86400000);
-        cell.innerHTML = L("Avisar antes del ", "Give notice by ") + "<strong>" + lim.toLocaleDateString(LOC) + "</strong>" + (dias < 0 ? L(" <br><small>(ya ha pasado: revisa tu contrato)</small>", " <br><small>(already passed: check your contract)</small>") : dias <= 30 ? (EN ? " <br><small>(" + dias + " days left)</small>" : " <br><small>(quedan " + dias + " días)</small>") : "");
+        cell.innerHTML = L("Como muy tarde, el ", "At the latest by ") + "<strong>" + lim.toLocaleDateString(LOC) + "</strong>" + (dias < 0 ? L(" <br><small>(ya ha pasado: revisa tu contrato)</small>", " <br><small>(already passed: check your contract)</small>") : dias <= 30 ? (EN ? " <br><small>(" + dias + " days left)</small>" : " <br><small>(quedan " + dias + " días)</small>") : "");
       });
       $("#renTotal").textContent = fmt(t);
     };
@@ -189,12 +198,16 @@
     rb.addEventListener("input", upd); rb.addEventListener("change", upd);
     rb.addEventListener("click", function (e) { if (e.target.closest(".close")) { e.target.closest("tr").remove(); upd(); } });
     $("#renIcs").addEventListener("click", function () {
-      var ev = [];
+      var ev = [], now = new Date(), stamp = icsD(now) + "T" + String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0") + "00";
       $$("tr", rb).forEach(function (tr, i) {
         var d = $("input[type=date]", tr).value, name = $("input", tr).value || L("seguro", "insurance"); if (!d) return;
-        var v = new Date(d + "T00:00:00"); v.setMonth(v.getMonth() - 1); v.setDate(v.getDate() - 7);
-        var ds = v.getFullYear() + String(v.getMonth() + 1).padStart(2, "0") + String(v.getDate()).padStart(2, "0");
-        ev.push("BEGIN:VEVENT\r\nUID:prevenir-" + i + "-" + ds + "@prevenir.si\r\nDTSTAMP:" + ds + "T090000\r\nDTSTART;VALUE=DATE:" + ds + "\r\nSUMMARY:" + L("Revisar la renovación del seguro de ", "Review renewal of insurance: ") + name.replace(/[,;\\]/g, " ") + "\r\nDESCRIPTION:" + L("Si no quieres renovar\\, avisa por escrito a la aseguradora al menos un mes antes del vencimiento.", "If you do not want to renew\\, give the insurer written notice at least one month before the renewal date.") + "\r\nEND:VEVENT");
+        var v = parseD(d), lim = minusMonths(v, 1), clean = name.replace(/[,;\\]/g, " ");
+        var limTxt = lim.toLocaleDateString(LOC), venTxt = v.toLocaleDateString(LOC);
+        var desc = L("Vencimiento: " + venTxt + ". Si no quieres renovar\\, avisa por escrito a la aseguradora como muy tarde el " + limTxt + " (un mes antes\\, art. 22 de la Ley de Contrato de Seguro). Revisa las condiciones de tu póliza: pueden fijar otro plazo.", "Renewal date: " + venTxt + ". If you do not want to renew\\, give the insurer written notice by " + limTxt + " at the latest (one month before\\, article 22 of the Spanish Insurance Contract Act). Check your policy terms: they may set a different period.");
+        [[minusDays(v, 60), L("Faltan 60 días para la renovación: ", "60 days to renewal: ")], [minusDays(v, 45), L("Faltan 45 días para la renovación: ", "45 days to renewal: ")], [minusDays(lim, 7), L("Una semana para el último día de aviso: ", "One week to the notice deadline: ")]].forEach(function (r, k) {
+          var ds = icsD(r[0]);
+          ev.push("BEGIN:VEVENT\r\nUID:prevenir-" + i + "-" + k + "-" + ds + "@prevenir.si\r\nDTSTAMP:" + stamp + "\r\nDTSTART;VALUE=DATE:" + ds + "\r\nSUMMARY:" + r[1] + clean + "\r\nDESCRIPTION:" + desc + "\r\nEND:VEVENT");
+        });
       });
       if (!ev.length) return;
       var ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//prevenir.si//renovaciones//ES\r\n" + ev.join("\r\n") + "\r\nEND:VCALENDAR\r\n";
