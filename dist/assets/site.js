@@ -527,3 +527,58 @@
   label();
   document.querySelectorAll(".tool tbody").forEach(function (tb) { new MutationObserver(label).observe(tb, { childList: true }); });
 })();
+
+/* Simulador de siniestro parcial e impresión (calculadora del hogar) */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  if (!$("#simTipo")) return;
+  var EN = document.documentElement.lang === "en";
+  var L = function (es, en) { return EN ? en : es; };
+  var n = function (id) { var v = ($(id).value || "").replace(/\s/g, "").replace(/\./g, "").replace(",", "."); return v === "" ? null : Number(v); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(x); };
+  var touched = {};
+  ["#simCap", "#simValor"].forEach(function (id) { $(id).addEventListener("input", function () { touched[id] = true; }); });
+  var prefill = function () {
+    var tipo = $("#simTipo").value, sum = 0;
+    if (tipo === "cont") {
+      var m2 = n("#m2"), e = n("#eurm2");
+      if (!touched["#simValor"] && m2 && e) $("#simValor").value = Math.round(m2 * e);
+      if (!touched["#simCap"] && n("#capContinente")) $("#simCap").value = n("#capContinente");
+    } else {
+      document.querySelectorAll("[data-cont], #joyas").forEach(function (i) { var v = Number((i.value || "").replace(/\./g, "").replace(",", ".")); if (v > 0) sum += v; });
+      if (!touched["#simValor"] && sum) $("#simValor").value = Math.round(sum);
+      if (!touched["#simCap"] && n("#capCont")) $("#simCap").value = n("#capCont");
+    }
+  };
+  var run = function () {
+    $("#simTolL").hidden = $("#simModo").value !== "tolerancia";
+    var d = n("#simDano"), c = n("#simCap"), v = n("#simValor"), fr = n("#simFranq") || 0, modo = $("#simModo").value, tol = n("#simTol");
+    var out = $("#simResult");
+    if ([d, c, v, fr, tol].some(function (x) { return x !== null && (Number.isNaN(x) || x < 0); })) { out.innerHTML = "<p>" + L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers of zero or more.") + "</p>"; return; }
+    if (!d || !c || (modo !== "primer" && !v)) { out.innerHTML = "<p>" + L("Indica el daño, el capital asegurado y el valor real para ver el cálculo.", "Enter the loss, the sum insured and the real value to see the calculation.") + "</p>"; return; }
+    var ratio = modo === "primer" || !v ? 1 : Math.min(1, c / v), aplica = false, h = "";
+    if (modo === "normal" && ratio < 1) aplica = true;
+    if (modo === "tolerancia" && ratio < 1) { var t = (tol === null ? 15 : tol) / 100; aplica = c < v * (1 - t); }
+    var base = aplica ? d * ratio : d;
+    base = Math.min(base, c);
+    var pago = Math.max(0, base - fr);
+    h += "<p>" + L("Indemnización estimada: ", "Estimated payout: ") + "<strong>" + f(pago) + "</strong>" + L(" de un daño de ", " for a loss of ") + f(d) + ".</p><ul>";
+    if (modo === "primer") h += "<li>" + L("A primer riesgo no se compara con el valor total: se paga el daño hasta el capital asegurado.", "First loss cover is not compared with the total value: the loss is paid up to the sum insured.") + "</li>";
+    else if (modo === "sinregla") h += "<li>" + L("Sin regla proporcional, se paga el daño completo hasta el capital asegurado.", "With the average rule waived, the full loss is paid up to the sum insured.") + "</li>";
+    else if (ratio >= 1) h += "<li>" + L("Tu capital cubre el valor real, así que no hay infraseguro.", "Your sum insured covers the real value, so there is no underinsurance.") + "</li>";
+    else {
+      h += "<li>" + L("Tu capital cubre el " + Math.round(ratio * 100) + " % del valor real.", "Your sum insured covers " + Math.round(ratio * 100) + "% of the real value.") + "</li>";
+      h += aplica ? "<li>" + L("Se aplica la regla proporcional: " + f(d) + " × " + ratio.toFixed(2).replace(".", ",") + " = " + f(d * ratio) + ".", "The average rule applies: " + f(d) + " × " + ratio.toFixed(2) + " = " + f(d * ratio) + ".") + "</li>"
+                  : "<li>" + L("El infraseguro está dentro del margen de tolerancia, así que no se aplica la regla proporcional.", "The underinsurance is within the tolerance margin, so the average rule does not apply.") + "</li>";
+    }
+    if (base < (aplica ? d * ratio : d)) h += "<li>" + L("El pago se limita al capital asegurado (" + f(c) + ").", "The payout is capped at the sum insured (" + f(c) + ").") + "</li>";
+    if (fr) h += "<li>" + L("Se descuenta la franquicia de " + f(fr) + ".", "The excess of " + f(fr) + " is deducted.") + "</li>";
+    if (d - pago > 0) h += "<li>" + L("Parte que pagarías tú: ", "Part you would pay yourself: ") + "<strong>" + f(d - pago) + "</strong>.</li>";
+    h += "</ul><p class=\"small\">" + L("Cálculo orientativo. Lo que cuenta es lo que diga tu póliza y la valoración del perito.", "This is an estimate. What counts is your policy wording and the loss adjuster's assessment.") + "</p>";
+    out.innerHTML = h;
+  };
+  document.querySelectorAll("#calcHogar input, #calcHogar select").forEach(function (e) { e.addEventListener("input", function () { if (!/^sim/.test(e.id) || e.id === "simTipo") prefill(); run(); }); e.addEventListener("change", run); });
+  $("#simTipo").addEventListener("change", function () { touched = {}; prefill(); run(); });
+  $("#simPrint").addEventListener("click", function () { window.print(); });
+  prefill(); run();
+})();

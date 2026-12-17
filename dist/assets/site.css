@@ -343,3 +343,8 @@ header{background:#07161df5}
 }
 :root{--green:#066b46}
 .sx-note{margin:4px 12px 6px;font-size:13px;color:var(--muted)}
+
+/* Simulador y versión impresa de la calculadora */
+.tool select{width:100%;padding:10px 12px;border:1px solid var(--line,#d8dee6);border-radius:12px;font:inherit;background:#fff;margin-top:4px}
+@media print{header,footer,.site-header,.site-footer,.crumbs,.page-hero img,#simPrint,.cookie,.sx-modal,.ticker{display:none!important}.tool{border:1px solid #999;box-shadow:none}.tool input,.tool select{border:0;padding:0}.prose a[href^="http"]::after{content:" (" attr(href) ")";font-size:11px;color:#444}}
+@media print{.tool ::placeholder{color:transparent}}
