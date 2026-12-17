@@ -1,5 +1,5 @@
 ---
-title: Floods, DANA storms and gales
+title: Flood insurance claims in Spain: what to do after a DANA storm
 desc: What to do after a flood, a DANA storm or a gale in Spain: safety, what the Insurance Compensation Consortium covers and what your insurer covers, how to document the damage and how to claim.
 orden: 6
 es: siniestros/inundacion-y-temporal

@@ -1,5 +1,5 @@
 ---
-title: Floods, DANA storms and gales
+title: How to protect your home against floods and DANA storms
 desc: How to prepare for floods, DANA storms and gales in Spain: AEMET warnings, what to do at home and outdoors, why not to go down to the garage and what to pack in an emergency bag.
 orden: 7
 es: prevencion/inundaciones-y-temporales
