@@ -342,3 +342,4 @@ header{background:#07161df5}
 .compare-output{flex-direction:column}
 }
 :root{--green:#066b46}
+.sx-note{margin:4px 12px 6px;font-size:13px;color:var(--muted)}
