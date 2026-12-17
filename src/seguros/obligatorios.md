@@ -22,7 +22,7 @@ rel: seguros/coche-y-moto, seguros/responsabilidad-civil-familiar-perros-y-caza,
 | Vehículos de movilidad personal (patinetes eléctricos) | Propietarios de VMP | Ley 5/2025 y real decreto de 2026 del registro de vehículos personales ligeros | Sanción y responder de los daños; comprueba en la DGT los plazos transitorios |
 | Responsabilidad civil del cazador | Quien caza con armas | Ley de Caza y Real Decreto 63/1994 | No puedes cazar legalmente |
 | Responsabilidad civil de perros | Titulares de perros potencialmente peligrosos (y, con la Ley 7/2023, de todos los perros) | Ley 50/1999 y Ley 7/2023 de bienestar animal | Sanción administrativa y responder tú de los daños |
-| Daños de la vivienda hipotecada | Quien tiene una hipoteca sobre la vivienda | Ley 2/1981 del mercado hipotecario | El banco puede exigirlo, pero no que sea su aseguradora |
+| Daños de la vivienda hipotecada | Quien tiene una hipoteca sobre la vivienda | Real Decreto 716/2009, artículo 10 | El banco puede exigirlo, pero no que sea su aseguradora |
 | Embarcaciones de recreo | Propietarios de embarcaciones y motos de agua | Real Decreto 607/1999 | Sanción y responder de los daños |
 | Seguro decenal de daños | Promotores de viviendas nuevas | Ley 38/1999 de Ordenación de la Edificación | No se puede inscribir la obra nueva |
 | Seguro obligatorio de viajeros | Incluido en el billete de transporte público colectivo | Real Decreto 1575/1989 | Lo gestiona la empresa transportista |

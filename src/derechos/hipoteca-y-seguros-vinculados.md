@@ -13,7 +13,7 @@ rel: seguros/hogar, seguros/vida, derechos/dar-de-baja-un-seguro, guias/seguros-
 
 ## Qué dice la ley
 
-- La **Ley 2/1981 del mercado hipotecario** exige que los bienes hipotecados estén asegurados contra daños.
+- El **Real Decreto 716/2009** (artículo 10) exige que los bienes hipotecados tengan un seguro de daños, con una suma asegurada que coincida con el valor de tasación sin contar el suelo.
 - La **Ley 5/2019, reguladora de los contratos de crédito inmobiliario**, prohíbe con carácter general las **ventas vinculadas** (obligarte a contratar otros productos para conceder el préstamo) y solo permite al banco **exigir un seguro** que garantice el cumplimiento, pero **debe aceptar pólizas alternativas** de otros proveedores que tengan condiciones y un nivel de prestaciones equivalentes. Sí permite las **ventas combinadas o bonificadas**: el banco te puede ofrecer un tipo más bajo si contratas sus seguros, siempre que te enseñe también la oferta sin ellos.
 - La **ficha europea de información normalizada (FEIN)** debe indicar qué seguros se exigen y el efecto de cada bonificación. El **notario** comprueba que lo has recibido y entendido.
 
@@ -48,5 +48,5 @@ Según la póliza, el banco puede tener derecho preferente hasta el importe pend
 ## Fuentes
 
 1. Ley 5/2019, reguladora de los contratos de crédito inmobiliario, artículos 14 y 17 (BOE).
-2. Ley 2/1981, de regulación del mercado hipotecario, artículo 8 (BOE).
+2. Real Decreto 716/2009, que desarrolla aspectos del mercado hipotecario, artículo 10 (seguro de daños de los bienes hipotecados) (BOE).
 3. Banco de España: [Portal del Cliente Bancario](https://clientebancario.bde.es/).

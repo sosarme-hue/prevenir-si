@@ -23,7 +23,7 @@ rel: en/insurance/car-and-motorbike-insurance, en/insurance/personal-liability-d
 | Personal mobility vehicles (e-scooters) | Owners of e-scooters and similar | Law 5/2025 and the 2026 royal decree on the register of light personal vehicles | Fine and paying any damage yourself; check transition periods with the DGT |
 | Hunter's liability | Anyone hunting with weapons | Hunting Act and Royal Decree 63/1994 | You cannot hunt legally |
 | Dog liability | Owners of potentially dangerous dogs (and, under Law 7/2023, all dogs) | Law 50/1999 and Law 7/2023 on animal welfare | Administrative fine and paying any damage yourself |
-| Buildings cover for a mortgaged home | Anyone with a mortgage on the property | Law 2/1981 on the mortgage market | The bank can require it, but not from its own insurer |
+| Buildings cover for a mortgaged home | Anyone with a mortgage on the property | Royal Decree 716/2009, article 10 | The bank can require it, but not from its own insurer |
 | Recreational boats | Owners of boats and jet skis | Royal Decree 607/1999 | Fine and paying any damage yourself |
 | Ten-year structural insurance | Developers of new homes | Law 38/1999 on Building Regulation | The new building cannot be registered |
 | Compulsory passenger insurance | Included in public transport tickets | Royal Decree 1575/1989 | Managed by the transport company |

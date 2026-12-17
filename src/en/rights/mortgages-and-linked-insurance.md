@@ -14,7 +14,7 @@ rel: en/insurance/home-insurance, en/insurance/life-insurance, en/rights/cancell
 
 ## What the law says
 
-- **Ley 2/1981 on the mortgage market** requires mortgaged property to be insured against damage.
+- **Royal Decree 716/2009** (article 10) requires mortgaged property to have damage insurance, with a sum insured matching the valuation excluding the land.
 - **Ley 5/2019 on residential mortgage lending** generally prohibits **tied sales** (forcing you to buy other products to get the loan) and only allows the bank to **require insurance** guaranteeing repayment, but it **must accept alternative policies** from other providers with equivalent conditions and benefits. It does allow **bundled or discounted sales**: the bank can offer a lower rate if you take its insurance, as long as it also shows you the offer without it.
 - The **European Standardised Information Sheet (FEIN)** must state which insurance is required and the effect of each discount. The **notary** checks that you have received and understood it.
 
@@ -49,5 +49,5 @@ Depending on the policy, the bank may have a preferential right up to the outsta
 ## Sources
 
 1. Ley 5/2019, on residential mortgage lending, articles 14 and 17 (BOE).
-2. Ley 2/1981, on the regulation of the mortgage market, article 8 (BOE).
+2. Real Decreto 716/2009, on aspects of the mortgage market, article 10 (damage insurance for mortgaged property) (BOE).
 3. Banco de España: [Bank Customer Portal](https://clientebancario.bde.es/).
