@@ -458,3 +458,15 @@
     el.parentNode.insertBefore(p, el.nextSibling);
   });
 })();
+
+/* Etiquetas de columna en cada celda (para ver las tablas como tarjetas en el móvil) */
+(function () {
+  var label = function () {
+    document.querySelectorAll(".tool table").forEach(function (t) {
+      var th = Array.prototype.map.call(t.querySelectorAll("thead th"), function (h) { return h.textContent.trim(); });
+      t.querySelectorAll("tbody tr").forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.hasAttribute("data-l") && th[i]) td.setAttribute("data-l", th[i]); }); });
+    });
+  };
+  label();
+  document.querySelectorAll(".tool tbody").forEach(function (tb) { new MutationObserver(label).observe(tb, { childList: true }); });
+})();
