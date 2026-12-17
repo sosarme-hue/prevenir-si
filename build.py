@@ -138,6 +138,9 @@ def load():
 BOE = "https://www.boe.es/buscar/act.php?id="
 LAWS = [  # (patrón, url, organismo)
     (r"(?:Ley|Law) 50/1980", BOE + "BOE-A-1980-22501", "dgsfp"),
+    (r"Real Decreto Legislativo 8/2015", BOE + "BOE-A-2015-11724", "seg-social"),
+    (r"Real Decreto-ley 28/2018", BOE + "BOE-A-2018-17992", "seg-social"),
+    (r"(?:Ley|Law) 44/2003", BOE + "BOE-A-2003-21340", ""),
     (r"Real Decreto Legislativo 8/2004|Royal Legislative Decree 8/2004", BOE + "BOE-A-2004-18911", "dgsfp"),
     (r"Real Decreto Legislativo 7/2004|Royal Legislative Decree 7/2004", BOE + "BOE-A-2004-18910", "ccs"),
     (r"Real Decreto 300/2004|Royal Decree 300/2004", BOE + "BOE-A-2004-3373", "ccs"),
@@ -167,6 +170,7 @@ LAWS = [  # (patrón, url, organismo)
 ORGS = {
     "dgsfp": ("Dirección General de Seguros y Fondos de Pensiones", "Directorate General of Insurance and Pension Funds (DGSFP)", "https://dgsfp.mineco.gob.es/"),
     "ccs": ("Consorcio de Compensación de Seguros", "Insurance Compensation Consortium (Consorcio)", "https://www.consorseguros.es/"),
+    "seg-social": ("Seguridad Social", "Spanish Social Security", "https://www.seg-social.es/"),
     "bde": ("Banco de España (Portal del Cliente Bancario)", "Banco de España (Bank Customer Portal)", "https://clientebancario.bde.es/"),
 }
 REVIEWED = "2026-12-18"
@@ -344,6 +348,8 @@ IMG = {
     "seguros/dental": "dental", "seguros/responsabilidad-civil-familiar-perros-y-caza": "rc-perros",
     "seguros/negocio-y-comercio": "negocio", "seguros/responsabilidad-civil-profesional": "rc-profesional",
     "seguros/ciberriesgos": "ciber", "seguros/obligatorios": "obligatorios",
+    "seguros/baja-laboral-autonomos": "salud", "seguros/incapacidad-permanente": "vida", "seguros/proteccion-de-pagos": "derechos",
+    "seguros/defensa-juridica": "derechos", "seguros/responsabilidad-civil-medica": "rc-profesional",
     "siniestros": "siniestros", "siniestros/inundacion-y-temporal": "siniestros",
     "prevencion": "prevencion", "prevencion/agua-e-incendios-en-casa": "prevencion",
     "prevencion/inundaciones-y-temporales": "siniestros", "prevencion/seguridad-vial": "coche",
