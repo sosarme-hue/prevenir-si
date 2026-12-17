@@ -328,21 +328,32 @@
   var btn = document.getElementById("searchOpen");
   if (!btn) return;
   var EN = document.documentElement.lang === "en", pre = btn.getAttribute("data-pre") || "";
-  var idx = null, loading = null, sel = 0, hits = [];
+  var idx = null, loading = null, sel = 0, hits = [], vocab = [];
   var preview = !/prevenir\.si$/.test(location.hostname) && /index\.html$/.test(location.pathname);
-  var SYN = {
-    coche: ["auto", "vehiculo", "automovil", "moto", "trafico"], auto: ["coche", "vehiculo"], car: ["motor", "vehicle", "motorbike"],
-    baja: ["cancelar", "anular", "renovacion", "darse"], cancelar: ["baja", "anular"], cancel: ["cancelling", "renewal", "terminate"],
-    casa: ["hogar", "vivienda", "piso"], piso: ["hogar", "vivienda"], home: ["house", "flat", "household"],
-    dana: ["inundacion", "consorcio", "temporal", "riada"], inundacion: ["dana", "consorcio", "agua"], flood: ["floods", "consortium", "storm"],
-    perro: ["mascota", "perros", "animal"], gato: ["mascota"], dog: ["pet", "dogs"], cat: ["pet"],
-    medico: ["salud", "sanitario"], salud: ["medico", "sanitario"], health: ["medical"],
-    muerte: ["decesos", "vida", "fallecimiento"], funeral: ["decesos"], entierro: ["decesos"],
-    reclamar: ["reclamacion", "queja", "dgsfp", "defensor"], complaint: ["complaining", "ombudsman"],
-    robo: ["hurto", "ladrones", "allanamiento"], burglary: ["theft", "robbery"],
-    hipoteca: ["banco", "vinculado", "prestamo"], mortgage: ["bank", "loan"],
-    franquicia: ["deducible"], excess: ["deductible"], autonomo: ["negocio", "profesional"], freelance: ["business", "professional"]
-  };
+  /* Sinónimos: cada grupo se expande en ambos sentidos */
+  var GROUPS = EN ? [
+    ["car", "motor", "vehicle", "motorbike", "motorcycle", "driving", "road"], ["cancel", "cancelling", "cancellation", "terminate", "renewal", "renew", "notice"],
+    ["home", "house", "flat", "apartment", "household", "buildings", "contents"], ["flood", "floods", "dana", "storm", "storms", "consortium", "catastrophe"],
+    ["dog", "dogs", "pet", "pets", "cat", "cats", "animal"], ["health", "medical", "doctor", "hospital", "private"], ["funeral", "death", "burial"],
+    ["life", "death", "beneficiary", "beneficiaries"], ["complaint", "complain", "complaining", "ombudsman", "claim", "dispute"], ["burglary", "theft", "robbery", "stolen", "break-in"],
+    ["mortgage", "bank", "loan", "linked"], ["excess", "deductible"], ["freelance", "self-employed", "business", "professional", "sole"], ["travel", "trip", "holiday", "abroad", "flight"],
+    ["payout", "compensation", "indemnity", "settlement", "payment"], ["adjuster", "assessor", "surveyor", "expert"], ["premium", "price", "cost", "increase"],
+    ["underinsurance", "average", "underinsured"], ["cooling-off", "withdrawal", "distance", "online"], ["unpaid", "premium", "missed", "debt"], ["cancer", "oncological", "forgotten", "questionnaire"],
+    ["scam", "scams", "fraud", "phishing", "cyber"], ["leak", "water", "pipe", "damp"], ["fire", "smoke", "burn"], ["scooter", "e-scooter", "bike", "bicycle", "vmp"], ["expat", "foreigner", "resident", "nie"]
+  ] : [
+    ["coche", "auto", "automovil", "vehiculo", "moto", "trafico", "conducir", "carretera"], ["baja", "cancelar", "anular", "renovacion", "renovar", "prorroga", "darse", "oposicion"],
+    ["casa", "hogar", "vivienda", "piso", "continente", "contenido"], ["dana", "inundacion", "riada", "temporal", "consorcio", "catastrofe", "granizo"],
+    ["perro", "perros", "mascota", "mascotas", "gato", "gatos", "animal", "ppp"], ["salud", "medico", "sanitario", "hospital", "privado"], ["decesos", "muerte", "entierro", "funeral", "fallecimiento", "sepelio"],
+    ["vida", "fallecimiento", "beneficiario", "beneficiarios"], ["reclamar", "reclamacion", "queja", "dgsfp", "defensor", "denunciar", "pagar", "paga", "rechazo", "rechaza", "deniega", "indemnizacion"], ["robo", "hurto", "ladron", "ladrones", "allanamiento", "okupa"],
+    ["hipoteca", "banco", "vinculado", "vinculados", "prestamo", "bonificacion"], ["franquicia", "deducible"], ["autonomo", "negocio", "profesional", "empresa", "comercio"], ["viaje", "viajar", "vacaciones", "extranjero", "vuelo", "cancelacion"],
+    ["indemnizacion", "pago", "cobrar", "compensacion", "pagar"], ["perito", "peritaje", "tasacion", "valoracion"], ["prima", "precio", "recibo", "subida", "cuota"],
+    ["infraseguro", "proporcional", "capital", "infravalorado"], ["desistimiento", "distancia", "internet", "online", "telefono"], ["impago", "devolver", "devuelvo", "recibo", "deuda"],
+    ["cancer", "oncologico", "olvido", "cuestionario", "preexistente", "enfermedad"], ["estafa", "estafas", "fraude", "phishing", "ciber", "ciberriesgo"], ["fuga", "agua", "tuberia", "humedad", "goteras"],
+    ["incendio", "fuego", "humo", "quemar"], ["patinete", "bicicleta", "bici", "vmp", "movilidad"], ["jubilado", "jubilacion", "mayor", "mayores", "edad"], ["dependencia", "cuidados", "residencia", "ley"],
+    ["obligatorio", "obligatorios", "obligacion", "ley"], ["alquiler", "inquilino", "arrendador", "casero", "impago"], ["comunidad", "propietarios", "vecino", "vecinos", "edificio"]
+  ];
+  var SYN = {};
+  GROUPS.forEach(function (g) { g.forEach(function (w) { SYN[w] = (SYN[w] || []).concat(g.filter(function (x) { return x !== w; })); }); });
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   var box = document.createElement("div");
@@ -356,7 +367,11 @@
   function load() {
     if (idx) return Promise.resolve(idx);
     if (!loading) loading = fetch(pre + "assets/search-" + (EN ? "en" : "es") + ".json").then(function (r) { return r.json(); }).then(function (d) {
-      idx = d.map(function (p) { return { p: p, t: norm(p[1]), d: norm(p[2]), s: norm(p[3]), h: norm(p[4]), x: norm(p[5]) }; }); return idx;
+      idx = d.map(function (p) { return { p: p, t: norm(p[1]), d: norm(p[2]), s: norm(p[3]), h: norm(p[4]), x: norm(p[5]) }; });
+      var seen = {};
+      idx.forEach(function (it) { (it.t + " " + it.h + " " + it.d + " " + it.x).split(/[^a-z0-9ñ]+/).forEach(function (w) { if (w.length > 3) seen[w] = (seen[w] || 0) + 1; }); });
+      vocab = Object.keys(seen).map(function (w) { return [w, seen[w]]; });
+      return idx;
     });
     return loading;
   }
@@ -397,22 +412,64 @@
     return out;
   }
   function href(u) { return pre + u + (preview ? "index.html" : ""); }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], pp = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i], low = i;
+      for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1); if (cur[j] < low) low = cur[j]; }
+      if (low > max) return max + 1;
+      pp = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function fix(w) {
+    /* ¿existe alguna palabra que empiece así? Si no, busca la más parecida (erratas) */
+    if (w.length < 4) return null;
+    for (var i = 0; i < vocab.length; i++) if (vocab[i][0].indexOf(w) === 0) return null;
+    var max = w.length >= 8 ? 2 : 1, best = null, bd = 9, bf = 0;
+    vocab.forEach(function (v) { var d = lev(w, v[0], max); if (d <= max && (d < bd || (d === bd && v[1] > bf))) { best = v[0]; bd = d; bf = v[1]; } });
+    return best;
+  }
+  function stem(w) {
+    if (w.length <= 4) return w;
+    if (EN) return w.replace(/(ies)$/, "y").replace(/(es|s)$/, "");
+    return w.replace(/ciones$/, "cion").replace(/(es|s)$/, "");
+  }
   function run() {
     var v = norm(q.value).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
     if (!v) { res.innerHTML = '<p class="sx-empty">' + (EN ? "Type a word or pick a suggestion." : "Escribe una palabra o elige una sugerencia.") + "</p>"; hits = []; return; }
     load().then(function (list) {
-      var stop = EN ? /^(the|a|an|of|to|in|on|for|and|or|my|is|what|how|do|i)$/ : /^(el|la|los|las|de|del|un|una|y|o|en|a|al|mi|que|como|por|para|se|es|lo)$/;
-      var terms = v.split(/\s+/).filter(function (w) { return w && !stop.test(w); }).map(function (w) {
-        var base = w.length > 4 ? w.replace(/(es|s)$/, "") : w;
-        return [base].concat(SYN[w] || SYN[base] || []);
+      var stop = EN ? /^(the|a|an|of|to|in|on|for|and|or|my|is|what|how|do|does|i|if|can|it|with|me|want|wants|happens|should|not|no)$/ : /^(el|la|los|las|de|del|un|una|unos|unas|y|o|en|a|al|mi|mis|que|como|por|para|se|es|lo|le|me|si|con|su|sus|hay|puede|pueden|debo|tengo|qué|cuando|hago|hacer|quiere|quieren|tiene|tienen|ocurre|esta|estoy|muy|mas|no)$/;
+      var fixed = [], words = v.split(/\s+/).filter(function (w) { return w && !stop.test(w); });
+      var terms = words.map(function (w) {
+        var base = stem(w), alt = SYN[w] || SYN[base] || [], f = alt.length ? null : fix(base);
+        if (f) { fixed.push([w, f]); return [f].concat(SYN[f] || SYN[stem(f)] || []); }
+        return [base].concat(alt);
       });
       if (!terms.length) return;
-      hits = list.map(function (it) { return { it: it, s: score(it, terms) }; }).filter(function (h) { return h.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 12);
+      var phrase = words.join(" ");
+      var scored = list.map(function (it) {
+        var sc = score(it, terms);
+        if (sc && phrase.length > 5 && (it.t.indexOf(phrase) > -1 || it.h.indexOf(phrase) > -1)) sc += 20;
+        return { it: it, s: sc };
+      }).filter(function (h) { return h.s > 0; });
+      var loose = false;
+      if (!scored.length && terms.length > 1) {
+        /* sin coincidencia con todas las palabras: muestra las que tengan alguna */
+        loose = true;
+        scored = list.map(function (it) { var t = 0, n = 0; terms.forEach(function (x) { var c = score(it, [x]); if (c) { t += c; n++; } }); return { it: it, s: t * n }; }).filter(function (h) { return h.s > 0; });
+      }
+      hits = scored.sort(function (a, b) { return b.s - a.s; }).slice(0, 12);
       sel = 0;
-      res.innerHTML = hits.length ? hits.map(function (h, i) {
+      var note = "";
+      if (fixed.length) note += '<p class="sx-note">' + (EN ? "Showing results for " : "Mostrando resultados para ") + fixed.map(function (f) { return "<b>" + esc(f[1]) + "</b>"; }).join(", ") + (EN ? " (you typed " : " (has escrito ") + fixed.map(function (f) { return esc(f[0]); }).join(", ") + ")</p>";
+      if (loose && hits.length) note += '<p class="sx-note">' + (EN ? "No page has all the words: these contain some of them." : "Ninguna página tiene todas las palabras: estas contienen alguna.") + "</p>";
+      res.innerHTML = note + (hits.length ? hits.map(function (h, i) {
         var p = h.it.p;
         return '<a class="sx-hit' + (i ? "" : " on") + '" role="option" href="' + href(p[0]) + '"><span class="sx-sec">' + esc(p[3] || (EN ? "Page" : "Página")) + "</span><strong>" + mark(p[1], terms) + "</strong><span class=\"sx-snip\">" + snippet(h.it, terms) + "</span></a>";
-      }).join("") : '<p class="sx-empty">' + (EN ? "No results. Try another word, e.g. “home”, “claim” or “renewal”." : "Sin resultados. Prueba con otra palabra, por ejemplo «hogar», «siniestro» o «renovar».") + "</p>";
+      }).join("") : '<p class="sx-empty">' + (EN ? "No results. Try another word, e.g. “home”, “claim” or “renewal”." : "Sin resultados. Prueba con otra palabra, por ejemplo «hogar», «siniestro» o «renovar».") + "</p>");
     });
   }
   function move(d) {
