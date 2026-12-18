@@ -350,7 +350,7 @@
   var btn = document.getElementById("searchOpen");
   if (!btn) return;
   var EN = document.documentElement.lang === "en", pre = btn.getAttribute("data-pre") || "";
-  var idx = null, loading = null, sel = 0, hits = [], vocab = [];
+  var idx = null, loading = null, vocab = [];
   var preview = !/prevenir\.si$/.test(location.hostname) && /index\.html$/.test(location.pathname);
   /* Sinónimos: cada grupo se expande en ambos sentidos */
   var GROUPS = EN ? [
@@ -361,7 +361,7 @@
     ["mortgage", "bank", "loan", "linked"], ["excess", "deductible"], ["freelance", "self-employed", "business", "professional", "sole"], ["travel", "trip", "holiday", "abroad", "flight"],
     ["payout", "compensation", "indemnity", "settlement", "payment"], ["adjuster", "assessor", "surveyor", "expert"], ["premium", "price", "cost", "increase"],
     ["underinsurance", "average", "underinsured"], ["cooling-off", "withdrawal", "distance", "online"], ["unpaid", "premium", "missed", "debt"], ["cancer", "oncological", "forgotten", "questionnaire"],
-    ["scam", "scams", "fraud", "phishing", "cyber"], ["leak", "water", "pipe", "damp"], ["fire", "smoke", "burn"], ["scooter", "e-scooter", "bike", "bicycle", "vmp"], ["expat", "foreigner", "resident", "nie"]
+    ["scam", "scams", "fraud", "phishing", "cyber"], ["leak", "water", "pipe", "damp"], ["fire", "smoke", "burn"], ["scooter", "e-scooter", "bike", "bicycle", "vmp"], ["expat", "foreigner", "resident", "nie"], ["squatter", "squatters", "squatting", "occupation"]
   ] : [
     ["coche", "auto", "automovil", "vehiculo", "moto", "trafico", "conducir", "carretera"], ["baja", "cancelar", "anular", "renovacion", "renovar", "prorroga", "darse", "oposicion"],
     ["casa", "hogar", "vivienda", "piso", "continente", "contenido"], ["dana", "inundacion", "riada", "temporal", "consorcio", "catastrofe", "granizo"],
@@ -372,20 +372,12 @@
     ["infraseguro", "proporcional", "capital", "infravalorado"], ["desistimiento", "distancia", "internet", "online", "telefono"], ["impago", "devolver", "devuelvo", "recibo", "deuda"],
     ["cancer", "oncologico", "olvido", "cuestionario", "preexistente", "enfermedad"], ["estafa", "estafas", "fraude", "phishing", "ciber", "ciberriesgo"], ["fuga", "agua", "tuberia", "humedad", "goteras"],
     ["incendio", "fuego", "humo", "quemar"], ["patinete", "bicicleta", "bici", "vmp", "movilidad"], ["jubilado", "jubilacion", "mayor", "mayores", "edad"], ["dependencia", "cuidados", "residencia", "ley"],
-    ["obligatorio", "obligatorios", "obligacion", "ley"], ["alquiler", "inquilino", "arrendador", "casero", "impago"], ["comunidad", "propietarios", "vecino", "vecinos", "edificio"]
+    ["obligatorio", "obligatorios", "obligacion", "ley"], ["okupa", "okupas", "ocupa", "ocupacion", "okupacion", "ocupantes"], ["alquiler", "inquilino", "arrendador", "casero", "impago"], ["comunidad", "propietarios", "vecino", "vecinos", "edificio"]
   ];
   var SYN = {};
   GROUPS.forEach(function (g) { g.forEach(function (w) { SYN[w] = (SYN[w] || []).concat(g.filter(function (x) { return x !== w; })); }); });
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-  var box = document.createElement("div");
-  box.className = "sx"; box.hidden = true;
-  box.innerHTML = '<div class="sx-panel" role="dialog" aria-modal="true" aria-label="' + (EN ? "Search" : "Buscar") + '"><div class="sx-bar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="sxq" type="search" autocomplete="off" spellcheck="false" placeholder="' + (EN ? "What do you want to know? e.g. cancel policy, flood, dog" : "¿Qué quieres saber? Ej.: dar de baja, DANA, perro, franquicia") + '"><button type="button" class="sx-close" aria-label="' + (EN ? "Close" : "Cerrar") + '">Esc</button></div><div class="sx-tags"></div><div class="sx-res" id="sxres" role="listbox"></div><div class="sx-foot">' + (EN ? "↑↓ to move · Enter to open · Esc to close" : "↑↓ para moverte · Intro para abrir · Esc para cerrar") + "</div></div>";
-  document.body.appendChild(box);
-  var q = box.querySelector("#sxq"), res = box.querySelector("#sxres"), tags = box.querySelector(".sx-tags");
-  var SUG = EN ? ["Cancel a policy", "Floods", "Dog liability", "Mortgage insurance", "Travel", "Excess", "Health questionnaire", "Burglary"] : ["Dar de baja", "DANA", "Perro", "Hipoteca", "Viaje", "Franquicia", "Olvido oncológico", "Robo en casa", "Infraseguro", "Patinete"];
-  tags.innerHTML = SUG.map(function (s) { return '<button type="button">' + esc(s) + "</button>"; }).join("");
-  tags.addEventListener("click", function (e) { if (e.target.tagName === "BUTTON") { q.value = e.target.textContent; run(); q.focus(); } });
   function load() {
     if (idx) return Promise.resolve(idx);
     if (!loading) loading = fetch(pre + "assets/search-" + (EN ? "en" : "es") + ".json").then(function (r) { return r.json(); }).then(function (d) {
@@ -396,6 +388,12 @@
       return idx;
     });
     return loading;
+  }
+  var DF = {};
+  function idf(w) {
+    /* las palabras que salen en casi todas las páginas (p. ej. «seguro») pesan menos */
+    if (!(w in DF)) { var n = 0; idx.forEach(function (it) { if (it.t.indexOf(w) > -1 || it.x.indexOf(w) > -1) n++; }); DF[w] = n; }
+    return 0.35 + Math.log(1 + idx.length / (1 + DF[w]));
   }
   function score(it, terms) {
     var total = 0;
@@ -408,7 +406,8 @@
         if (it.d.indexOf(w) > -1) sc += 4;
         if (it.s.indexOf(w) > -1) sc += 2;
         var c = it.x.split(w).length - 1; if (c) sc += Math.min(6, 1 + c * 0.7);
-        best = Math.max(best, sc * k);
+        if (sc && new RegExp("(^|\\W)" + w + "(s|es)?(\\W|$)").test(it.t)) sc += 6;
+        best = Math.max(best, sc * k * idf(w));
       }
       if (!best) return 0;
       total += best;
@@ -459,71 +458,129 @@
     if (EN) return w.replace(/(ies)$/, "y").replace(/(es|s)$/, "");
     return w.replace(/ciones$/, "cion").replace(/(es|s)$/, "");
   }
-  function run() {
-    var v = norm(q.value).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
-    if (!v) { res.innerHTML = '<p class="sx-empty">' + (EN ? "Type a word or pick a suggestion." : "Escribe una palabra o elige una sugerencia.") + "</p>"; hits = []; return; }
-    load().then(function (list) {
+  function compute(raw) {
+    var v = norm(raw).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
+    if (!v) return Promise.resolve(null);
+    return load().then(function (list) {
       var stop = EN ? /^(the|a|an|of|to|in|on|for|and|or|my|is|what|how|do|does|i|if|can|it|with|me|want|wants|happens|should|not|no)$/ : /^(el|la|los|las|de|del|un|una|unos|unas|y|o|en|a|al|mi|mis|que|como|por|para|se|es|lo|le|me|si|con|su|sus|hay|puede|pueden|debo|tengo|qué|cuando|hago|hacer|quiere|quieren|tiene|tienen|ocurre|esta|estoy|muy|mas|no)$/;
       var fixed = [], words = v.split(/\s+/).filter(function (w) { return w && !stop.test(w); });
+      if (!words.length) words = v.split(/\s+/);
       var terms = words.map(function (w) {
         var base = stem(w), alt = SYN[w] || SYN[base] || [], f = alt.length ? null : fix(base);
         if (f) { fixed.push([w, f]); return [f].concat(SYN[f] || SYN[stem(f)] || []); }
         return [base].concat(alt);
       });
-      if (!terms.length) return;
       var phrase = words.join(" ");
       var scored = list.map(function (it) {
         var sc = score(it, terms);
         if (sc && phrase.length > 5 && (it.t.indexOf(phrase) > -1 || it.h.indexOf(phrase) > -1)) sc += 20;
+        if (v.length > 8 && (it.t.indexOf(v) > -1 || it.h.indexOf(v) > -1)) sc += 60;
         return { it: it, s: sc };
       }).filter(function (h) { return h.s > 0; });
       var loose = false;
       if (!scored.length && terms.length > 1) {
-        /* sin coincidencia con todas las palabras: muestra las que tengan alguna */
         loose = true;
         scored = list.map(function (it) { var t = 0, n = 0; terms.forEach(function (x) { var c = score(it, [x]); if (c) { t += c; n++; } }); return { it: it, s: t * n }; }).filter(function (h) { return h.s > 0; });
       }
-      hits = scored.sort(function (a, b) { return b.s - a.s; }).slice(0, 12);
-      sel = 0;
-      var note = "";
-      if (fixed.length) note += '<p class="sx-note">' + (EN ? "Showing results for " : "Mostrando resultados para ") + fixed.map(function (f) { return "<b>" + esc(f[1]) + "</b>"; }).join(", ") + (EN ? " (you typed " : " (has escrito ") + fixed.map(function (f) { return esc(f[0]); }).join(", ") + ")</p>";
-      if (loose && hits.length) note += '<p class="sx-note">' + (EN ? "No page has all the words: these contain some of them." : "Ninguna página tiene todas las palabras: estas contienen alguna.") + "</p>";
-      res.innerHTML = note + (hits.length ? hits.map(function (h, i) {
-        var p = h.it.p;
-        return '<a class="sx-hit' + (i ? "" : " on") + '" role="option" href="' + href(p[0]) + '"><span class="sx-sec">' + esc(p[3] || (EN ? "Page" : "Página")) + "</span><strong>" + mark(p[1], terms) + "</strong><span class=\"sx-snip\">" + snippet(h.it, terms) + "</span></a>";
-      }).join("") : '<p class="sx-empty">' + (EN ? "No results. Try another word, e.g. “home”, “claim” or “renewal”." : "Sin resultados. Prueba con otra palabra, por ejemplo «hogar», «siniestro» o «renovar».") + "</p>");
+      return { hits: scored.sort(function (a, b) { return b.s - a.s; }), terms: terms, fixed: fixed, loose: loose };
     });
   }
-  function move(d) {
-    var a = res.querySelectorAll(".sx-hit"); if (!a.length) return;
-    a[sel].classList.remove("on"); sel = (sel + d + a.length) % a.length; a[sel].classList.add("on"); a[sel].scrollIntoView({ block: "nearest" });
+  function resultsUrl(v) { return pre + (EN ? "en/search/" : "buscar/") + (preview ? "index.html" : "") + "?q=" + encodeURIComponent(v); }
+  function noteHtml(r) {
+    var note = "";
+    if (r.fixed.length) note += '<p class="ac-note">' + (EN ? "Showing results for " : "Resultados para ") + r.fixed.map(function (f) { return "<b>" + esc(f[1]) + "</b>"; }).join(", ") + "</p>";
+    if (r.loose && r.hits.length) note += '<p class="ac-note">' + (EN ? "No page has all the words: these contain some of them." : "Ninguna página tiene todas las palabras: estas contienen alguna.") + "</p>";
+    return note;
   }
-  var last = null;
-  function open(v) {
-    last = document.activeElement; box.hidden = false; document.documentElement.classList.add("sx-lock");
-    if (typeof v === "string") q.value = v;
-    load(); run(); setTimeout(function () { q.focus(); q.select(); }, 10);
+  /* Autocompletado bajo una caja de búsqueda normal */
+  function attach(form, input) {
+    var dd = document.createElement("div");
+    dd.className = "ac"; dd.hidden = true; dd.setAttribute("role", "listbox");
+    form.appendChild(dd);
+    var sel = -1, tmr, seq = 0;
+    function items() { return dd.querySelectorAll(".ac-item"); }
+    function hl() { items().forEach(function (a, i) { a.classList.toggle("on", i === sel); }); }
+    function render() {
+      var v = input.value, my = ++seq;
+      if (!v.trim()) { dd.hidden = true; return; }
+      compute(v).then(function (r) {
+        if (my !== seq || !r) return;
+        sel = -1;
+        var top = r.hits.slice(0, 7);
+        dd.innerHTML = noteHtml(r) + (top.length ? top.map(function (h) {
+          var p = h.it.p;
+          return '<a class="ac-item" role="option" href="' + href(p[0]) + '"><span class="ac-sec">' + esc(p[3] || (EN ? "Page" : "Página")) + "</span><span class=\"ac-t\">" + mark(p[1], r.terms) + "</span></a>";
+        }).join("") + '<a class="ac-all" href="' + resultsUrl(v) + '">' + (EN ? "See all " + r.hits.length + " results" : "Ver los " + r.hits.length + " resultados") + " →</a>"
+          : '<p class="ac-empty">' + (EN ? "No results. Try another word." : "Sin resultados. Prueba con otra palabra.") + "</p>");
+        dd.hidden = false;
+      });
+    }
+    input.addEventListener("input", function () { clearTimeout(tmr); tmr = setTimeout(render, 80); });
+    input.addEventListener("focus", function () { load(); if (input.value.trim()) render(); });
+    input.addEventListener("keydown", function (e) {
+      var a = items();
+      if (e.key === "ArrowDown" && a.length) { e.preventDefault(); sel = (sel + 1) % a.length; hl(); }
+      else if (e.key === "ArrowUp" && a.length) { e.preventDefault(); sel = (sel - 1 + a.length) % a.length; hl(); }
+      else if (e.key === "Escape") { dd.hidden = true; }
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var a = items();
+      if (sel > -1 && a[sel]) location.href = a[sel].href;
+      else if (input.value.trim()) location.href = resultsUrl(input.value.trim());
+    });
+    document.addEventListener("click", function (e) { if (!form.contains(e.target)) dd.hidden = true; });
   }
-  function close() { box.hidden = true; document.documentElement.classList.remove("sx-lock"); if (last && last.focus) last.focus(); }
-  var tmr; q.addEventListener("input", function () { clearTimeout(tmr); tmr = setTimeout(run, 90); });
-  q.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
-    else if (e.key === "Enter") { var a = res.querySelectorAll(".sx-hit")[sel]; if (a) location.href = a.href; }
-  });
-  btn.addEventListener("click", function () { open(); });
-  box.querySelector(".sx-close").addEventListener("click", close);
-  box.addEventListener("click", function (e) { if (e.target === box) close(); });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !box.hidden) close();
-    var t = e.target.tagName;
-    if (box.hidden && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && !/INPUT|TEXTAREA|SELECT/.test(t)) { e.preventDefault(); open(); }
-  });
+  var lupa = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var ph = EN ? "Search the site: cancel a policy, flood, dog, excess…" : "Buscar en la web: dar de baja, DANA, perro, franquicia…";
+  /* Barra de búsqueda bajo la cabecera (resto de páginas) */
+  var bar = document.createElement("div");
+  bar.className = "top-search"; bar.hidden = true;
+  bar.innerHTML = '<div class="wrap"><form class="search-form" role="search">' + lupa + '<input type="search" name="q" autocomplete="off" spellcheck="false" aria-label="' + (EN ? "Search" : "Buscar") + '" placeholder="' + ph + '"><button class="btn" type="submit">' + (EN ? "Search" : "Buscar") + "</button></form></div>";
+  var hdr = document.querySelector("header");
+  if (hdr) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+  var bf = bar.querySelector("form"), bi = bar.querySelector("input");
+  attach(bf, bi);
+  function toggle(show) {
+    bar.hidden = show === undefined ? !bar.hidden : !show;
+    btn.setAttribute("aria-expanded", String(!bar.hidden));
+    if (!bar.hidden) setTimeout(function () { bi.focus(); }, 10);
+  }
+  btn.setAttribute("aria-expanded", "false");
+  btn.addEventListener("click", function () { toggle(); });
+  bi.addEventListener("keydown", function (e) { if (e.key === "Escape" && !bi.value) toggle(false); });
   var hs = document.getElementById("heroSearch");
-  if (hs) {
-    var hi = hs.querySelector("input");
-    hs.addEventListener("submit", function (e) { e.preventDefault(); open(hi.value); });
-    hi.addEventListener("focus", function () { var v = hi.value; hi.value = ""; hi.blur(); open(v); });
+  if (hs) { hs.classList.add("search-form"); hs.querySelector("input").setAttribute("placeholder", ph); attach(hs, hs.querySelector("input")); }
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && !/INPUT|TEXTAREA|SELECT/.test(t)) {
+      e.preventDefault();
+      if (hs) hs.querySelector("input").focus(); else toggle(true);
+    }
+  });
+  /* Página de resultados */
+  var page = document.getElementById("searchPage");
+  if (page) {
+    page.innerHTML = '<form class="search-form search-big" role="search">' + lupa + '<input type="search" name="q" autocomplete="off" spellcheck="false" aria-label="' + (EN ? "Search" : "Buscar") + '" placeholder="' + ph + '"><button class="btn" type="submit">' + (EN ? "Search" : "Buscar") + '</button></form><div class="sr-info"></div><div class="sr-list"></div>';
+    var pi = page.querySelector("input"), info = page.querySelector(".sr-info"), out = page.querySelector(".sr-list"), ptm;
+    pi.value = new URLSearchParams(location.search).get("q") || "";
+    function show() {
+      var v = pi.value.trim();
+      history.replaceState(null, "", v ? "?q=" + encodeURIComponent(v) : location.pathname);
+      if (!v) { info.innerHTML = ""; out.innerHTML = ""; return; }
+      compute(v).then(function (r) {
+        if (!r) return;
+        var list = r.hits.slice(0, 60);
+        info.innerHTML = '<p class="sr-count">' + (EN ? r.hits.length + " results for " : r.hits.length + " resultados para ") + "<b>«" + esc(v) + "»</b></p>" + noteHtml(r);
+        out.innerHTML = list.length ? list.map(function (h) {
+          var p = h.it.p;
+          return '<a class="sr-hit" href="' + href(p[0]) + '"><span class="ac-sec">' + esc(p[3] || (EN ? "Page" : "Página")) + '</span><strong>' + mark(p[1], r.terms) + '</strong><span class="sr-snip">' + snippet(h.it, r.terms) + "</span></a>";
+        }).join("") : '<p class="ac-empty">' + (EN ? "No results. Try another word, e.g. “home”, “claim” or “renewal”." : "Sin resultados. Prueba con otra palabra, por ejemplo «hogar», «siniestro» o «renovar».") + "</p>";
+      });
+    }
+    pi.addEventListener("input", function () { clearTimeout(ptm); ptm = setTimeout(show, 120); });
+    page.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); show(); });
+    show(); if (!pi.value) pi.focus();
   }
 })();
 
