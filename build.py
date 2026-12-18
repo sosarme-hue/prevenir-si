@@ -366,6 +366,17 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "guias/ahorrar-en-seguros": "derechos",
+    "guias/mediadores-y-comparadores": "derechos",
+    "guias/letra-pequena-clausulas-a-revisar": "derechos",
+    "guias/comprar-casa-siendo-no-residente": "hogar",
+    "guias/mascota-nueva": "mascotas",
+    "guias/familia-monoparental": "vida",
+    "guias/hijo-con-discapacidad": "dependencia",
+    "guias/familias-reconstituidas": "vida",
+    "guias/teletrabajo-y-seguros": "hogar",
+    "guias/mudanza-y-seguros": "hogar",
+    "guias/emprender-un-negocio": "negocio",
     "guias/seguros-para-abogados-y-asesores": "rc-profesional",
     "guias/seguros-para-construccion-y-reformas": "negocio",
     "guias/seguros-para-tiendas-online": "negocio",
