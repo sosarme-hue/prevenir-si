@@ -152,6 +152,9 @@ LAWS = [  # (patrón, url, organismo)
     (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
     (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
     (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Ley 5/2019|Law 5/2019", BOE + "BOE-A-2019-3814", "bde"),
+    (r"Ley 13/1996|Law 13/1996", BOE + "BOE-A-1996-29117", "aeat"),
+    (r"Real Decreto Legislativo 2/2015|Royal Legislative Decree 2/2015", BOE + "BOE-A-2015-11430", ""),
     (r"Ley 43/2003|Law 43/2003", BOE + "BOE-A-2003-21339", ""),
     (r"Ley 41/2002|Law 41/2002", BOE + "BOE-A-2002-22188", ""),
     (r"Real Decreto Legislativo 6/2015|Royal Legislative Decree 6/2015", BOE + "BOE-A-2015-11722", ""),
@@ -193,6 +196,7 @@ ORGS = {
     "ccs": ("Consorcio de Compensación de Seguros", "Insurance Compensation Consortium (Consorcio)", "https://www.consorseguros.es/"),
     "seg-social": ("Seguridad Social", "Spanish Social Security", "https://www.seg-social.es/"),
     "bde": ("Banco de España (Portal del Cliente Bancario)", "Banco de España (Bank Customer Portal)", "https://clientebancario.bde.es/"),
+    "aeat": ("Agencia Tributaria", "Spanish Tax Agency (AEAT)", "https://sede.agenciatributaria.gob.es/"),
 }
 REVIEWED = "2026-12-18"
 
@@ -362,6 +366,15 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "derechos/libre-eleccion-de-abogado": "derechos",
+    "derechos/amortizar-la-hipoteca-y-los-seguros": "hogar",
+    "derechos/desgravar-seguros-en-la-renta": "salud",
+    "derechos/impuestos-en-los-seguros": "derechos",
+    "derechos/exagerar-un-siniestro": "hogar",
+    "derechos/seguro-colectivo-de-empresa": "vida",
+    "derechos/seguro-obligatorio-de-viajeros": "viaje",
+    "derechos/si-tu-aseguradora-quiebra": "derechos",
+    "derechos/divorcio-y-seguros": "vida",
     "derechos/tomador-asegurado-y-beneficiario": "derechos", "derechos/la-aseguradora-no-renueva-mi-seguro": "salud", "derechos/seguro-de-vida-errores-en-el-cuestionario": "vida",
     "derechos/seguro-de-vida-y-suicidio": "vida", "derechos/rescate-reduccion-y-anticipos": "vida", "derechos/no-discriminacion-por-salud": "salud",
     "derechos/derechos-en-el-seguro-de-decesos": "decesos", "derechos/tus-datos-personales-y-el-seguro": "derechos",
