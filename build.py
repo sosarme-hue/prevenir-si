@@ -366,6 +366,19 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "prevencion/contrasenas-y-doble-factor": "derechos",
+    "prevencion/llamadas-y-sms-falsos": "derechos",
+    "prevencion/movil-robado-o-perdido": "prevencion",
+    "prevencion/menores-en-internet": "prevencion",
+    "prevencion/wifi-y-dispositivos-del-hogar": "hogar",
+    "prevencion/moto-segura": "coche",
+    "prevencion/bici-y-patinete-en-ciudad": "accidentes",
+    "prevencion/fatiga-y-sueno-al-volante": "coche",
+    "prevencion/mantenimiento-del-coche-e-itv": "coche",
+    "prevencion/mayores-al-volante": "coche",
+    "prevencion/mochila-de-emergencia": "prevencion",
+    "prevencion/terremotos": "siniestros",
+    "prevencion/bricolaje-seguro": "hogar",
     "prevencion/detectores-de-humo": "prevencion",
     "prevencion/cocina-segura": "hogar",
     "prevencion/baterias-de-litio-y-patinetes": "prevencion",
