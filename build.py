@@ -152,6 +152,8 @@ LAWS = [  # (patrón, url, organismo)
     (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
     (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
     (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Ley 24/2013|Law 24/2013", BOE + "BOE-A-2013-13645", "dgsfp"),
+    (r"Ley 29/1987|Law 29/1987", BOE + "BOE-A-1987-28141", "dgsfp"),
     (r"Ley 9/2017|Law 9/2017", BOE + "BOE-A-2017-12902", "dgsfp"),
     (r"Real Decreto Legislativo 7/2004|Royal Legislative Decree 7/2004", BOE + "BOE-A-2004-18910", "ccs"),
     (r"Real Decreto 300/2004|Royal Decree 300/2004", BOE + "BOE-A-2004-3373", "ccs"),
@@ -352,6 +354,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "siniestros/rotura-de-cristales": "hogar", "siniestros/golpe-con-el-coche-aparcado": "coche", "siniestros/accidente-con-vehiculo-sin-seguro-o-a-la-fuga": "coche",
+    "siniestros/lesiones-en-un-accidente-de-trafico": "accidentes", "siniestros/danos-electricos": "hogar", "siniestros/fallecimiento-de-un-familiar": "vida",
+    "siniestros/mi-perro-ha-mordido-o-causado-danos": "rc-perros", "siniestros/robo-del-coche-o-dentro-del-coche": "coche",
     "seguros/seguro-escolar": "accidentes", "seguros/salud-para-residencia-y-visados": "salud", "seguros/drones": "viaje",
     "seguros/movil-y-electronica": "hogar", "seguros/responsabilidad-medioambiental": "negocio", "seguros/caucion-y-credito": "negocio",
     "seguros/autocaravanas-y-caravanas": "viaje", "seguros/hospitalizacion-y-subsidio": "salud",
