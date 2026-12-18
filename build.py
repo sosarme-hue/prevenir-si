@@ -24,11 +24,19 @@ GA_ID = ""
 # Secciones: carpeta, título del menú, título de la portada de sección, entradilla
 SECTIONS = {
     "es": [("seguros", "Seguros"), ("prevencion", "Prevención"), ("siniestros", "Siniestros"),
-           ("derechos", "Tus derechos"), ("ciberseguridad", "Ciberseguridad"), ("herramientas", "Herramientas"), ("guias", "Guías"), ("paises", "Tu país")],
+           ("derechos", "Tus derechos"), ("ciberseguridad", "Ciberseguridad"), ("herramientas", "Herramientas"), ("guias", "Guías"), ("paises", "Tu país"), ("blog", "Blog")],
     "en": [("en/insurance", "Insurance"), ("en/prevention", "Prevention"), ("en/claims", "Claims"),
-           ("en/rights", "Your rights"), ("en/cybersecurity", "Cybersecurity"), ("en/tools", "Tools"), ("en/guides", "Guides"), ("en/countries", "Your country")],
+           ("en/rights", "Your rights"), ("en/cybersecurity", "Cybersecurity"), ("en/tools", "Tools"), ("en/guides", "Guides"), ("en/countries", "Your country"), ("en/blog", "Blog")],
 }
 PROJECT = {"es": "proyecto", "en": "en/project"}
+BLOG = ("blog", "en/blog")
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def fecha_txt(f, lang):
+    y, m, d = (int(x) for x in f.split("-"))
+    return f"{d} de {MESES[m - 1]} de {y}" if lang == "es" else f"{d} {MONTHS[m - 1]} {y}"
 ALL_SECTIONS = {k for v in SECTIONS.values() for k, _ in v}
 
 T = {
@@ -367,6 +375,7 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "blog/2026-12-18-compras-de-navidad-sin-sustos": "p/blog-compras-de-navidad",
     "seguros": "portada",
     "siniestros": "siniestros",
     "prevencion": "prevencion",
@@ -653,13 +662,14 @@ def card(p, depth):
     pre = P(depth)
     im = img_of(p)
     pic = f'<img class="card-img" src="{pre}assets/img/{im}.webp" alt="" loading="lazy" width="600" height="300">' if im else ""
-    return (f'<a class="card link-card{" has-img" if im else ""}" href="{pre}{url_of(p["key"])}">{pic}<h3>{esc(p.get("short", p["title"]))}</h3>'
-            f'<p>{esc(p["desc"])}</p><span class="more">{T[p["lang"]]["read"]}</span></a>')
+    return (f'<a class="card link-card{" has-img" if im else ""}" href="{pre}{url_of(p["key"])}">{pic}<h3>{esc(p.get("short", p["title"]))}</h3>' +
+            (f'<p class="post-date">{fecha_txt(p["fecha"], p["lang"])}</p>' if p.get("fecha") else "") + f'<p>{esc(p["desc"])}</p><span class="more">{T[p["lang"]]["read"]}</span></a>')
 
 
 def children(pages, sec):
     return sorted([p for k, p in pages.items() if p["section"] == sec and k != sec],
-                  key=lambda p: (int(p["orden"]), p["title"]))
+                  key=lambda p: (int(p["orden"]), p["title"])) if sec not in BLOG else \
+        sorted([p for k, p in pages.items() if p["section"] == sec and k != sec], key=lambda p: p.get("fecha", ""), reverse=True)
 
 
 def render_page(page, pages):
@@ -674,7 +684,7 @@ def render_page(page, pages):
             ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": re.sub("<[^>]+>", "", q), "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in faqs]})
     ld.append({"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["desc"],
-               "inLanguage": lang, "dateModified": "2026-12-18", "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
+               "inLanguage": lang, "dateModified": page.get("fecha", "2026-12-18"), "datePublished": page.get("fecha", "2026-12-18"), "author": {"@type": "Person", "name": "Alejandro Rosàs Navarro"},
                "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}})
     out = [head(page, depth, ld), header(page, depth), '<main id="main">', crumbs(page, pages, depth)]
     sec = page["section"]
@@ -682,7 +692,7 @@ def render_page(page, pages):
     im = img_of(page)
     pic = f'<img class="hero-img" src="{pre}assets/img/{im}.webp" alt="" width="1200" height="600">' if im else ""
     out.append(f'<section class="page-hero{" has-img" if im else ""}"><div class="wrap"><div><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(page["title"])}</h1>'
-               f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p></div>{pic}</div></section>')
+               f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p>' + (f'<p class="post-date">{fecha_txt(page["fecha"], lang)}</p>' if page.get("fecha") else "") + f'</div>{pic}</div></section>')
     if key == sec and key in ALL_SECTIONS:
         out.append(f'<div class="wrap"><div class="prose" style="padding-top:35px">{body}</div>')
         groups = {}
@@ -760,7 +770,7 @@ def sitemap(pages):
         return (f'<xhtml:link rel="alternate" hreflang="es" href="{SITE}/{url_of(es_k)}"/>'
                 f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{url_of(en_k)}"/>')
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>2026-12-18</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
+           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>{pages[k].get('fecha', '2026-12-18')}</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
     (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
