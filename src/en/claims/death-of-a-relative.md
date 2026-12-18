@@ -30,11 +30,12 @@ rel: en/insurance/life-insurance, en/insurance/funeral-insurance, en/insurance/p
 | **Professional body or union** | Policies for members |
 
 ::: clave
-**If no beneficiary was named,** the law sets an order: spouse, children and, failing them, heirs.
+**If no beneficiary was named** and the policy has no rules to identify one, the payout becomes part of the policyholder's estate and passes with the inheritance. Many policies set a default order (for example spouse, children, parents and heirs): check the conditions.
 :::
 
 ## Sources
 
 1. Law 20/2005 of 14 November creating the Register of Insurance Contracts with Death Cover.
 2. Law 50/1980 on Insurance Contracts, articles 83 to 99 (life insurance) (BOE).
-3. Law 29/1987 on Inheritance and Gift Tax (BOE).
+3. Law 50/1980 on Insurance Contracts, articles 84 and 85 (naming beneficiaries) (BOE).
+4. Law 29/1987 on Inheritance and Gift Tax (BOE).

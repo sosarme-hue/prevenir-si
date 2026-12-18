@@ -362,6 +362,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "derechos/clausulas-limitativas": "derechos", "derechos/agravacion-y-disminucion-del-riesgo": "derechos", "derechos/vender-un-bien-asegurado": "coche",
+    "derechos/plazos-para-reclamar": "derechos", "derechos/peritaje-contradictorio": "hogar", "derechos/subrogacion-de-la-aseguradora": "derechos",
+    "derechos/accion-directa-del-perjudicado": "derechos", "derechos/beneficiarios-del-seguro-de-vida": "vida", "derechos/agente-o-corredor-de-seguros": "derechos",
     "siniestros/incendio-forestal-cerca-de-casa": "hogar", "siniestros/escape-de-gas-o-explosion": "hogar", "siniestros/vandalismo-disturbios-y-terrorismo": "negocio",
     "siniestros/terremoto": "hogar", "siniestros/accidente-en-la-piscina": "comunidad", "siniestros/caida-de-una-persona-mayor": "dependencia",
     "siniestros/robo-en-trastero-o-garaje": "hogar", "siniestros/accidente-de-moto": "coche", "siniestros/cancelar-un-viaje-por-enfermedad": "viaje",

@@ -29,11 +29,12 @@ rel: seguros/vida, seguros/decesos, seguros/accidentes, guias/documentos-que-con
 | **Colegio profesional o sindicato** | Pólizas para colegiados o afiliados |
 
 ::: clave
-**Si no hay beneficiario designado,** la ley establece un orden: cónyuge, hijos y, a falta de ellos, herederos.
+**Si no hay beneficiario designado** ni reglas en la póliza para determinarlo, el capital pasa a formar parte del patrimonio del tomador y se reparte con la herencia. Muchas pólizas fijan un orden por defecto (por ejemplo, cónyuge, hijos, padres y herederos): revisa las condiciones.
 :::
 
 ## Fuentes
 
 1. Ley 20/2005, de 14 de noviembre, sobre la creación del Registro de Contratos de Seguros de cobertura de fallecimiento.
 2. Ley 50/1980, de Contrato de Seguro, artículos 83 a 99 (seguro de vida) (BOE).
-3. Ley 29/1987, del Impuesto sobre Sucesiones y Donaciones (BOE).
+3. Ley 50/1980, de Contrato de Seguro, artículos 84 y 85 (designación de beneficiario) (BOE).
+4. Ley 29/1987, del Impuesto sobre Sucesiones y Donaciones (BOE).
