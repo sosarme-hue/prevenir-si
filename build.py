@@ -152,6 +152,7 @@ LAWS = [  # (patrón, url, organismo)
     (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
     (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
     (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Real Decreto Legislativo 6/2015|Royal Legislative Decree 6/2015", BOE + "BOE-A-2015-11722", ""),
     (r"Código Penal|Criminal Code", BOE + "BOE-A-1995-25444", ""),
     (r"Ley 1/2000|Law 1/2000", BOE + "BOE-A-2000-323", ""),
     (r"Real Decreto-ley 19/2018|Royal Decree-Law 19/2018", BOE + "BOE-A-2018-16036", "bde"),
@@ -359,6 +360,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "siniestros/accidente-con-un-animal-en-la-carretera": "coche", "siniestros/averia-de-caldera-o-electrodomestico": "hogar", "siniestros/cerrajero-y-urgencias-del-hogar": "hogar",
+    "siniestros/tiron-o-atraco-en-la-calle": "viaje", "siniestros/siniestro-en-el-negocio": "negocio", "siniestros/accidente-de-trabajo": "accidentes",
+    "siniestros/mascota-enferma-o-accidentada": "mascotas", "siniestros/averia-o-pinchazo-en-carretera": "coche",
     "siniestros/granizo-sobre-el-coche": "coche", "siniestros/atropello-a-peaton-o-ciclista": "accidentes", "siniestros/danos-a-un-coche-de-alquiler": "viaje",
     "siniestros/accidente-de-un-hijo-en-el-colegio": "accidentes", "siniestros/danos-causados-por-tus-hijos": "hogar", "siniestros/humedades-y-goteras": "comunidad",
     "siniestros/lesion-en-un-local-o-comercio": "negocio", "siniestros/ocupacion-ilegal-de-la-vivienda": "hogar",
