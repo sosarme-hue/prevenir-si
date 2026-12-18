@@ -362,6 +362,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "derechos/tomador-asegurado-y-beneficiario": "derechos", "derechos/la-aseguradora-no-renueva-mi-seguro": "salud", "derechos/seguro-de-vida-errores-en-el-cuestionario": "vida",
+    "derechos/seguro-de-vida-y-suicidio": "vida", "derechos/rescate-reduccion-y-anticipos": "vida", "derechos/no-discriminacion-por-salud": "salud",
+    "derechos/derechos-en-el-seguro-de-decesos": "decesos", "derechos/tus-datos-personales-y-el-seguro": "derechos",
     "derechos/clausulas-limitativas": "derechos", "derechos/agravacion-y-disminucion-del-riesgo": "derechos", "derechos/vender-un-bien-asegurado": "coche",
     "derechos/plazos-para-reclamar": "derechos", "derechos/peritaje-contradictorio": "hogar", "derechos/subrogacion-de-la-aseguradora": "derechos",
     "derechos/accion-directa-del-perjudicado": "derechos", "derechos/beneficiarios-del-seguro-de-vida": "vida", "derechos/agente-o-corredor-de-seguros": "derechos",
