@@ -881,7 +881,8 @@
   if (!box) return;
   var EN = document.documentElement.lang === "en", pre = box.getAttribute("data-pre") || "";
   var L = function (es, en) { return EN ? en : es; };
-  var IMG = function (k) { return pre + "assets/img/" + k + ".webp"; };
+  var IV = {}; try { IV = JSON.parse(box.getAttribute("data-iv") || "{}"); } catch (e) {}
+  var IMG = function (k) { return pre + "assets/img/" + k + ".webp" + (IV[k] ? "?v=" + IV[k] : ""); };
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var words = function (h) { return h.split(/(<br>)/).map(function (p) { return p === "<br>" ? p : p.split(" ").map(function (w) { return w ? '<span class="w"><span>' + w + "</span></span>" : ""; }).join(" "); }).join(""); };
   var STATS = [[45, L("tipos de seguro explicados", "types of insurance explained")], [50, L("guías para cuando pasa algo", "guides for when something happens")], [60, L("consejos para prevenir", "prevention guides")], [14, L("herramientas gratuitas", "free tools")]];
