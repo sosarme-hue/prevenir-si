@@ -693,7 +693,9 @@ def render_page(page, pages):
     pic = f'<img class="hero-img" src="{pre}assets/img/{im}.webp" alt="" width="1200" height="600">' if im else ""
     out.append(f'<section class="page-hero{" has-img" if im else ""}"><div class="wrap"><div><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(page["title"])}</h1>'
                f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p>' + (f'<p class="post-date">{fecha_txt(page["fecha"], lang)}</p>' if page.get("fecha") else "") + f'</div>{pic}</div></section>')
-    if key == sec and key in ALL_SECTIONS:
+    if key in ("buscar", "en/search"):
+        out.append(f'<div class="wrap" style="padding:30px 0 60px;max-width:820px">{body}</div>')
+    elif key == sec and key in ALL_SECTIONS:
         out.append(f'<div class="wrap"><div class="prose" style="padding-top:35px">{body}</div>')
         groups = {}
         for k in children(pages, sec):
@@ -770,7 +772,7 @@ def sitemap(pages):
         return (f'<xhtml:link rel="alternate" hreflang="es" href="{SITE}/{url_of(es_k)}"/>'
                 f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{url_of(en_k)}"/>')
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>{pages[k].get('fecha', '2026-12-18')}</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages)) + "</urlset>\n")
+           "".join(f"<url><loc>{SITE}/{url_of(k)}</loc><lastmod>{pages[k].get('fecha', '2026-12-18')}</lastmod>{alt(pages[k])}</url>\n" for k in sorted(pages) if k not in ("buscar", "en/search")) + "</urlset>\n")
     (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
@@ -782,12 +784,14 @@ def search_index(pages):
     for lang in ("es", "en"):
         out = []
         for k, p in sorted(pages.items()):
-            if p["lang"] != lang or k in ("index", "en"):
+            if p["lang"] != lang or k in ("index", "en", "buscar", "en/search"):
                 continue
             body = p["body"]
             heads = " · ".join(re.sub(r"[*_`]", "", h).strip() for h in re.findall(r"^#{2,4}\s+(.+)$", body, re.M))
+            if p.get("short") and p["short"] != p["title"]:
+                heads = p["short"] + " · " + heads
             txt = re.sub(r"^:::.*$|^#{1,6}\s+|\[([^\]]*)\]\([^)]*\)|[*_`>|]|^-{3,}$|<[^>]+>", lambda m: m.group(1) or " ", body, flags=re.M)
-            txt = re.sub(r"\s+", " ", txt).strip()[:4000]
+            txt = re.sub(r"\s+", " ", txt).strip()
             sec = names.get(p["section"], "")
             if not sec and k.split("/")[-1] in ("glosario", "glossary"):
                 sec = "Glosario" if lang == "es" else "Glossary"
