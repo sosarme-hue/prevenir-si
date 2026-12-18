@@ -604,3 +604,216 @@
   $("#simPrint").addEventListener("click", function () { window.print(); });
   prefill(); run();
 })();
+
+/* Herramientas nuevas: capital de vida, duplicados, necesidades, franquicias, hipoteca */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var EN = document.documentElement.lang === "en";
+  var L = function (es, en) { return EN ? en : es; };
+  var n = function (id) { var el = $(id); if (!el) return null; var v = (el.value || "").replace(/\s/g, ""); if (v === "") return null; if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, ""); v = v.replace(",", "."); return Number(v); };
+  var bad = function (arr) { return arr.some(function (x) { return x !== null && (Number.isNaN(x) || x < 0); }); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Math.round(x)); };
+  var BADMSG = L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers of zero or more.");
+  var bind = function (root, fn) { $$(root + " input, " + root + " select").forEach(function (e) { e.addEventListener("input", fn); e.addEventListener("change", fn); }); fn(); };
+
+  /* Capital de vida */
+  if ($("#calcVida")) bind("#calcVida", function () {
+    var ids = ["#vHip", "#vDeu", "#vFin", "#vIng", "#vPct", "#vAnos", "#vEst", "#vAho", "#vSeg"], v = ids.map(n), out = $("#vidaResult");
+    if (bad(v)) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+    var hip = v[0] || 0, deu = v[1] || 0, fin = v[2] || 0, ing = v[3] || 0, pct = v[4] === null ? 70 : v[4], anos = v[5] === null ? 10 : v[5], est = v[6] || 0, aho = v[7] || 0, seg = v[8] || 0;
+    var ingresos = ing * pct / 100 * anos, need = hip + deu + fin + ingresos + est, gap = need - aho - seg;
+    if (!need) { out.innerHTML = "<p>" + L("Rellena los datos para ver la estimación.", "Fill in the details to see the estimate.") + "</p>"; return; }
+    out.innerHTML = "<p>" + L("Necesidad total estimada: ", "Estimated total need: ") + "<strong>" + f(need) + "</strong></p><ul>" +
+      (hip + deu ? "<li>" + L("Deudas: ", "Debts: ") + f(hip + deu) + "</li>" : "") +
+      (ingresos ? "<li>" + L("Ingresos a sustituir: ", "Income to replace: ") + f(ingresos) + L(" (" + pct + " % de " + f(ing) + " durante " + anos + " años)", " (" + pct + "% of " + f(ing) + " for " + anos + " years)") + "</li>" : "") +
+      (est ? "<li>" + L("Estudios: ", "Education: ") + f(est) + "</li>" : "") + (fin ? "<li>" + L("Gastos finales: ", "Final costs: ") + f(fin) + "</li>" : "") +
+      (aho || seg ? "<li>" + L("Menos lo que ya tienes: ", "Minus what you already have: ") + f(aho + seg) + "</li>" : "") + "</ul>" +
+      (gap > 0 ? "<p>" + L("Capital de vida adicional orientativo: ", "Indicative additional life cover: ") + "<strong>" + f(gap) + "</strong></p>"
+               : "<p><strong>" + L("Con lo que ya tienes, la necesidad estimada parece cubierta.", "With what you already have, the estimated need appears covered.") + "</strong></p>") +
+      '<p class="small">' + L("Estimación sin impuestos, inflación ni pensiones públicas.", "Estimate excluding tax, inflation and public pensions.") + "</p>";
+  });
+
+  /* Duplicados */
+  if ($("#dupTool")) {
+    var names = {}; $$("#dupTool tbody tr").forEach(function (tr) { var c = tr.querySelector("input").dataset.cov; names[c] = tr.querySelector("th").textContent; });
+    var srcNames = {}; $$("#dupTool thead th").forEach(function (th, i) { if (i) { var inp = $$("#dupTool tbody tr")[0].querySelectorAll("input")[i - 1]; srcNames[inp.dataset.src] = th.textContent; } });
+    var PERSON = { acc: 1, vida: 1 };
+    bind("#dupTool", function () {
+      var by = {}; $$("#dupTool input:checked").forEach(function (i) { (by[i.dataset.cov] = by[i.dataset.cov] || []).push(srcNames[i.dataset.src]); });
+      var dups = Object.keys(by).filter(function (k) { return by[k].length > 1; }), out = $("#dupResult");
+      if (!Object.keys(by).length) { out.innerHTML = "<p>" + L("Marca las coberturas que tienes para ver si hay duplicados.", "Tick the cover you have to see whether anything is duplicated.") + "</p>"; return; }
+      if (!dups.length) { out.innerHTML = "<p><strong>" + L("No vemos duplicados en lo que has marcado.", "We see no duplicates in what you ticked.") + "</strong></p>"; return; }
+      out.innerHTML = "<p><strong>" + L("Posibles duplicados: ", "Possible duplicates: ") + dups.length + "</strong></p><ul>" + dups.map(function (k) {
+        return "<li><strong>" + names[k] + "</strong>: " + by[k].join(", ") + ". " + (PERSON[k] ? L("En seguros de personas los capitales se suman: puede tener sentido, pero revisa si necesitas tanto.", "With insurance of persons the amounts add up: it may make sense, but check whether you need that much.") : L("Solo cobrarás el daño real una vez: compara límites y valora quedarte con la mejor.", "You will only be paid the real loss once: compare limits and consider keeping the best one.")) + "</li>";
+      }).join("") + "</ul>";
+    });
+  }
+
+  /* Qué seguros necesito */
+  if ($("#needTool")) {
+    var B = EN ? "/en/insurance/" : "/seguros/";
+    var S = EN ? {
+      hogar: ["home-insurance", "Home insurance"], vida: ["life-insurance", "Life insurance"], salud: ["health-insurance", "Health insurance"], coche: ["car-and-motorbike-insurance", "Car and motorbike insurance"],
+      rcperro: ["personal-liability-dogs-and-hunting", "Dog liability insurance"], viaje: ["travel-insurance", "Travel insurance"], alquiler: ["rental-and-rent-guarantee-insurance", "Rent guarantee and landlord insurance"],
+      baja: ["self-employed-sick-pay-insurance", "Self-employed sick pay"], rcpro: ["professional-indemnity-insurance", "Professional indemnity"], negocio: ["business-insurance", "Business insurance"],
+      dep: ["long-term-care-insurance", "Long-term care insurance"], decesos: ["funeral-insurance", "Funeral insurance"], acc: ["sports-accident-insurance", "Sports accident insurance"], bici: ["bicycle-and-e-scooter-insurance", "Bike and e-scooter insurance"],
+      segunda: ["second-home-insurance", "Second home insurance"], incap: ["permanent-disability-insurance", "Permanent disability insurance"], dj: ["legal-expenses-insurance", "Legal expenses insurance"], medica: ["medical-malpractice-insurance", "Medical liability insurance"]
+    } : {
+      hogar: ["hogar", "Seguro de hogar"], vida: ["vida", "Seguro de vida"], salud: ["salud", "Seguro de salud"], coche: ["coche-y-moto", "Seguro de coche y moto"],
+      rcperro: ["responsabilidad-civil-familiar-perros-y-caza", "Responsabilidad civil del perro"], viaje: ["viaje", "Seguro de viaje"], alquiler: ["alquiler-e-impago", "Seguro de alquiler e impago"],
+      baja: ["baja-laboral-autonomos", "Baja laboral de autónomos"], rcpro: ["responsabilidad-civil-profesional", "Responsabilidad civil profesional"], negocio: ["negocio-y-comercio", "Seguro de negocio"],
+      dep: ["dependencia", "Seguro de dependencia"], decesos: ["decesos", "Seguro de decesos"], acc: ["accidentes-deportivos", "Accidentes deportivos"], bici: ["bicicletas-y-movilidad-personal", "Bicis y patinetes"],
+      segunda: ["segunda-residencia", "Segunda residencia"], incap: ["incapacidad-permanente", "Incapacidad permanente"], dj: ["defensa-juridica", "Defensa jurídica"], medica: ["responsabilidad-civil-medica", "RC médica y sanitaria"]
+    };
+    bind("#needTool", function () {
+      var on = {}; $$("#needTool input:checked").forEach(function (i) { on[i.dataset.n] = 1; });
+      var ob = [], rec = [], val = [], add = function (list, k, why) { if (![].concat(ob, rec, val).some(function (x) { return x[0] === k; })) list.push([k, why]); };
+      if (on.coche) add(ob, "coche", L("La responsabilidad civil es obligatoria para circular.", "Third-party liability is compulsory to drive."));
+      if (on.perro) add(ob, "rcperro", L("Obligatoria para perros potencialmente peligrosos y extendida a todos los perros por la Ley 7/2023.", "Compulsory for potentially dangerous dogs and extended to all dogs by Law 7/2023."));
+      if (on.patinete) add(ob, "bici", L("Obligatoria para los patinetes y otros vehículos personales ligeros (Ley 5/2025); recomendable en bici.", "Compulsory for e-scooters and other light personal vehicles (Law 5/2025); advisable for bikes."));
+      if (on.hipoteca) add(ob, "hogar", L("Con hipoteca, el seguro de daños de la vivienda es obligatorio (puedes elegir aseguradora).", "With a mortgage, buildings insurance is compulsory (you can choose the insurer)."));
+      if (on.sanitario) add(ob, "medica", L("Obligatorio si ejerces en la sanidad privada; en otras profesiones, según tu colegio.", "Compulsory if you practise privately; in other professions, depending on your professional body."));
+      if (on.propietario || on.inquilino) add(rec, "hogar", on.inquilino ? L("Como inquilino, protege tu contenido y tu responsabilidad civil.", "As a tenant, it protects your belongings and liability.") : L("Protege la vivienda y tu responsabilidad civil.", "Protects the home and your liability."));
+      if (on.dependientes) { add(rec, "vida", L("Si otras personas dependen de tus ingresos.", "If other people depend on your income.")); add(val, "incap", L("Cubre que no puedas volver a trabajar.", "Covers being unable to work again.")); }
+      if (on.autonomo) { add(rec, "baja", L("La prestación pública por baja suele ser menor que tus ingresos.", "The public sick pay is usually lower than your income.")); add(rec, "negocio", L("Local, mercancía y responsabilidad civil de la actividad.", "Premises, stock and business liability.")); add(val, "rcpro", L("Si tu actividad puede causar perjuicios económicos a clientes.", "If your work could cause financial loss to clients.")); }
+      if (on.arrendador) add(rec, "alquiler", L("Impago, daños del inquilino y defensa jurídica.", "Unpaid rent, tenant damage and legal expenses."));
+      if (on.segunda) add(rec, "segunda", L("Necesita su propia póliza y declararla como segunda residencia.", "It needs its own policy, declared as a second home."));
+      if (on.viajo) add(rec, "viaje", L("Fuera de la UE, la atención médica puede ser muy cara.", "Outside the EU, medical care can be very expensive."));
+      if (on.deporte) add(rec, "acc", L("Muchas pólizas excluyen los deportes de riesgo.", "Many policies exclude dangerous sports."));
+      if (on.mayor65) { add(val, "dep", L("Cuanto antes se contrata, más barato.", "The earlier you buy it, the cheaper.")); add(val, "salud", L("Contratarlo más tarde es más difícil.", "Buying it later is harder.")); add(val, "decesos", L("Compara la prima natural con apartar ese dinero.", "Compare age-rated premiums with setting the money aside.")); }
+      if (on.propietario || on.arrendador || on.autonomo) add(val, "dj", L("Para conflictos con vecinos, inquilinos o clientes.", "For disputes with neighbours, tenants or clients."));
+      var out = $("#needResult");
+      if (!ob.length && !rec.length && !val.length) { out.innerHTML = "<p>" + L("Marca las opciones que se aplican a ti.", "Tick the options that apply to you.") + "</p>"; return; }
+      var block = function (title, list) { return list.length ? "<h4>" + title + "</h4><ul>" + list.map(function (x) { return '<li><a href="' + B + S[x[0]][0] + '/">' + S[x[0]][1] + "</a>: " + x[1] + "</li>"; }).join("") + "</ul>" : ""; };
+      out.innerHTML = block(L("Obligatorios en tu caso", "Compulsory in your case"), ob) + block(L("Recomendables", "Advisable"), rec) + block(L("Para valorar", "Worth considering"), val) +
+        '<p class="small">' + L("Antes de contratar, revisa si ya tienes estas coberturas en otras pólizas con el ", "Before buying, check whether other policies already give you this cover with the ") + '<a href="' + (EN ? "/en/tools/duplicate-cover-checker/" : "/herramientas/detector-de-seguros-duplicados/") + '">' + L("detector de duplicados", "duplicate cover checker") + "</a>.</p>";
+    });
+  }
+
+  /* Franquicias */
+  if ($("#franqTool")) bind("#franqTool", function () {
+    var v = ["#fPa", "#fFa", "#fPb", "#fFb", "#fN", "#fC"].map(n), out = $("#franqResult");
+    if (bad(v)) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+    if (v[0] === null || v[2] === null) { out.innerHTML = "<p>" + L("Indica al menos la prima de las dos opciones.", "Enter at least the premium for both options.") + "</p>"; return; }
+    var nn = v[4] === null ? 0.5 : v[4], c = v[5] === null ? 800 : v[5];
+    var own = function (fr) { return Math.min(fr || 0, c); };
+    var ca = v[0] + nn * own(v[1]), cb = v[2] + nn * own(v[3]);
+    var dPrem = v[0] - v[2], dOwn = own(v[3]) - own(v[1]), h = "";
+    h += "<p>" + L("Coste anual esperado: ", "Expected annual cost: ") + "<strong>A " + f(ca) + "</strong> · <strong>B " + f(cb) + "</strong></p>";
+    h += "<p>" + (Math.abs(ca - cb) < 1 ? L("Las dos opciones cuestan prácticamente lo mismo con estos datos.", "Both options cost practically the same with these figures.") : L("Con " + String(nn).replace(".", ",") + " siniestros al año, sale más barata la opción ", "With " + nn + " claims a year, the cheaper option is ") + "<strong>" + (ca < cb ? "A" : "B") + "</strong>, " + L("con un ahorro de unos ", "saving about ") + f(Math.abs(ca - cb)) + L(" al año.", " a year.")) + "</p>";
+    if (dPrem !== 0 && dOwn !== 0 && (dPrem > 0) === (dOwn > 0)) {
+      var be = dPrem / dOwn;
+      h += "<p>" + L("Punto de equilibrio: la opción con la prima más alta compensa a partir de ", "Break-even: the option with the higher premium pays off from ") + "<strong>" + be.toFixed(2).replace(".", EN ? "." : ",") + L(" siniestros al año", " claims a year") + "</strong>" + L(" (uno cada " + (be > 0 ? (1 / be).toFixed(1).replace(".", ",") : "–") + " años).", " (one every " + (be > 0 ? (1 / be).toFixed(1) : "–") + " years).") + "</p>";
+    }
+    h += '<p class="small">' + L("Estimación basada en tus datos; no incluye bonificaciones por no siniestralidad ni subidas tras un siniestro.", "Estimate based on your figures; it ignores no-claims discounts and increases after a claim.") + "</p>";
+    out.innerHTML = h;
+  });
+
+  /* Hipoteca y seguros */
+  if ($("#hipTool")) bind("#hipTool", function () {
+    var v = ["#hCap", "#hAnos", "#hHor", "#hTb", "#hSb", "#hTs", "#hSs"].map(n), out = $("#hipResult");
+    if (bad(v)) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+    var cap = v[0], anos = v[1], hor = v[2] === null ? anos : Math.min(v[2], anos || 0);
+    if (!cap || !anos || v[3] === null || v[5] === null) { out.innerHTML = "<p>" + L("Indica el importe, el plazo y los dos tipos de interés.", "Enter the amount, the term and both interest rates.") + "</p>"; return; }
+    var cuota = function (t) { var i = t / 100 / 12, m = anos * 12; return i ? cap * i / (1 - Math.pow(1 + i, -m)) : cap / m; };
+    var pend = function (t, k) { var i = t / 100 / 12, c = cuota(t); return i ? cap * Math.pow(1 + i, k) - c * (Math.pow(1 + i, k) - 1) / i : cap - c * k; };
+    var calc = function (t, s) { var c = cuota(t), k = Math.round(hor * 12); return { c: c, tot: c * k + (s || 0) * hor, pend: Math.max(0, pend(t, k)) }; };
+    var b = calc(v[3], v[4]), s = calc(v[5], v[6]);
+    var costB = b.tot + b.pend, costS = s.tot + s.pend;
+    out.innerHTML = "<p>" + L("Cuota mensual: ", "Monthly instalment: ") + "<strong>" + L("bonificada ", "discounted ") + f(b.c) + "</strong> · <strong>" + L("sin bonificar ", "without discount ") + f(s.c) + "</strong></p>" +
+      "<p>" + L("En " + hor + " años pagarías, sumando cuotas y seguros: ", "Over " + hor + " years you would pay, adding instalments and insurance: ") + "<strong>" + f(b.tot) + "</strong> " + L("con bonificación y ", "with the discount and ") + "<strong>" + f(s.tot) + "</strong> " + L("sin ella.", "without it.") + "</p>" +
+      (hor < anos ? "<p>" + L("Deuda pendiente al final de ese periodo: ", "Outstanding debt at the end of that period: ") + f(b.pend) + L(" (bonificada) y ", " (discounted) and ") + f(s.pend) + L(" (sin bonificar).", " (without discount).") + "</p>" : "") +
+      "<p><strong>" + (Math.abs(costB - costS) < 1 ? L("Las dos opciones cuestan prácticamente lo mismo.", "Both options cost practically the same.") : (costB < costS ? L("Compensa la bonificación: ahorras unos " + f(costS - costB) + " con los seguros del banco.", "The discount pays off: you save about " + f(costS - costB) + " with the bank's insurance.") : L("No compensa la bonificación: ahorras unos " + f(costB - costS) + " contratando los seguros por tu cuenta.", "The discount does not pay off: you save about " + f(costB - costS) + " by arranging your own insurance."))) + "</strong></p>" +
+      '<p class="small">' + L("Cálculo orientativo con tipo fijo y primas constantes. No incluye comisiones ni otros productos vinculados.", "Indicative calculation with a fixed rate and constant premiums. Excludes fees and other linked products.") + "</p>";
+  });
+})();
+
+/* Herramientas nuevas: subida de primas, checklist, comparador de salud, coste familiar */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var EN = document.documentElement.lang === "en";
+  var L = function (es, en) { return EN ? en : es; };
+  var num = function (el) { if (!el) return null; var v = (el.value || "").replace(/\s/g, ""); if (v === "") return null; if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, ""); return Number(v.replace(",", ".")); };
+  var n = function (id) { return num($(id)); };
+  var bad = function (arr) { return arr.some(function (x) { return x !== null && (Number.isNaN(x) || x < 0); }); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Math.round(x)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var BADMSG = L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers of zero or more.");
+  var bind = function (root, fn) { $$(root + " input, " + root + " select").forEach(function (e) { e.addEventListener("input", fn); e.addEventListener("change", fn); }); fn(); };
+
+  /* Subida de primas */
+  if ($("#subTool")) bind("#subTool", function () {
+    var p = n("#sP"), r = n("#sR"), y = n("#sY"), out = $("#subResult");
+    if (bad([p, r, y])) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+    if (!p) { out.innerHTML = "<p>" + L("Escribe tu prima anual actual.", "Enter your current annual premium.") + "</p>"; return; }
+    r = r === null ? 5 : r; y = Math.min(60, Math.round(y === null ? 20 : y));
+    var rows = "", tot = 0, cur = p, marks = { 1: 1, 5: 1, 10: 1, 15: 1, 20: 1, 25: 1, 30: 1, 40: 1 };
+    for (var i = 1; i <= y; i++) { tot += cur; if (marks[i] || i === y) rows += "<tr><td>" + L("Año ", "Year ") + i + "</td><td>" + f(cur) + "</td><td>" + f(tot) + "</td></tr>"; cur *= 1 + r / 100; }
+    var last = p * Math.pow(1 + r / 100, y - 1);
+    out.innerHTML = "<p>" + L("Dentro de " + y + " años la prima sería de unos ", "In " + y + " years the premium would be about ") + "<strong>" + f(last) + "</strong>" + L(" al año (" + (last / p).toFixed(1).replace(".", ",") + " veces la actual). En total habrías pagado ", " a year (" + (last / p).toFixed(1) + " times today's). In total you would have paid ") + "<strong>" + f(tot) + "</strong>.</p>" +
+      '<div class="tablewrap"><table><thead><tr><th>' + L("Año", "Year") + "</th><th>" + L("Prima de ese año", "Premium that year") + "</th><th>" + L("Total acumulado", "Running total") + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  });
+
+  /* Checklist */
+  if ($("#accTool")) {
+    var show = function () {
+      var k = $("#accTipo").value;
+      $$(".acc-list").forEach(function (d) { d.hidden = d.dataset.acc !== k; });
+      var all = $$('.acc-list[data-acc="' + k + '"] input'), done = all.filter(function (i) { return i.checked; }).length;
+      $("#accResult").innerHTML = "<p><strong>" + done + " / " + all.length + "</strong> " + L("pasos hechos.", "steps done.") + (done === all.length ? " " + L("Guarda todos los justificantes hasta cobrar la indemnización.", "Keep all receipts until the claim is paid.") : "") + "</p>";
+    };
+    var q = location.hash.replace("#", ""); if ($('#accTipo option[value="' + q + '"]')) $("#accTipo").value = q;
+    bind("#accTool", show);
+    $("#accPrint").addEventListener("click", function () { window.print(); });
+  }
+
+  /* Comparador de salud */
+  if ($("#saludTool")) bind("#saludTool", function () {
+    var uG = n("#uG"), uE = n("#uE"), uP = n("#uP"), out = $("#saludResult");
+    var get = function (k, i) { var el = $('[data-h="' + k + '"][data-i="' + i + '"]'); return el.tagName === "SELECT" || k === "name" ? el.value.trim() : num(el); };
+    var all = [uG, uE, uP]; for (var i = 0; i < 3; i++) ["prima", "cG", "cE", "cP", "tope", "car"].forEach(function (k) { all.push(get(k, i)); });
+    if (bad(all)) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+    uG = uG === null ? 4 : uG; uE = uE === null ? 3 : uE; uP = uP === null ? 2 : uP;
+    var res = [];
+    for (var j = 0; j < 3; j++) {
+      var pr = get("prima", j); if (pr === null) continue;
+      var cop = uG * (get("cG", j) || 0) + uE * (get("cE", j) || 0) + uP * (get("cP", j) || 0), tope = get("tope", j);
+      if (tope !== null && tope > 0) cop = Math.min(cop, tope);
+      res.push({ name: get("name", j) || L("Oferta ", "Offer ") + (j + 1), prima: pr * 12, cop: cop, tot: pr * 12 + cop, car: get("car", j), re: get("reemb", j) });
+    }
+    if (res.length < 2) { out.innerHTML = "<p>" + L("Rellena al menos la prima mensual de dos ofertas.", "Enter at least the monthly premium for two offers.") + "</p>"; return; }
+    res.sort(function (a, b) { return a.tot - b.tot; });
+    out.innerHTML = "<p>" + L("Con tu uso previsto, la más barata al año es ", "With your expected use, the cheapest per year is ") + "<strong>" + esc(res[0].name) + "</strong> (" + f(res[0].tot) + ").</p><ul>" + res.map(function (r) {
+      return "<li><strong>" + esc(r.name) + "</strong>: " + f(r.tot) + L(" al año (", " a year (") + f(r.prima) + L(" de prima + ", " premium + ") + f(r.cop) + L(" de copagos)", " co-payments)") + (r.car ? L(", carencias de " + r.car + " meses", ", " + r.car + "-month qualifying periods") : "") + (r.re === "si" ? L(", con reembolso", ", with reimbursement") : r.re === "no" ? L(", sin reembolso", ", no reimbursement") : "") + "</li>";
+    }).join("") + '</ul><p class="small">' + L("El coste no incluye subidas futuras ni servicios no cubiertos.", "The cost excludes future increases and services not covered.") + "</p>";
+  });
+
+  /* Coste familiar */
+  if ($("#famTool")) {
+    var DEF = EN ? ["Home", "Car", "Health", "Life"] : ["Hogar", "Coche", "Salud", "Vida"];
+    var PER = EN ? [["12", "Monthly"], ["4", "Quarterly"], ["2", "Every six months"], ["1", "Annually"]] : [["12", "Mensual"], ["4", "Trimestral"], ["2", "Semestral"], ["1", "Anual"]];
+    var addRow = function (name) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><input class="fn" aria-label="' + L("Seguro", "Policy") + '" value="' + esc(name || "") + '"></td><td><input class="fa" inputmode="decimal" aria-label="' + L("Importe", "Amount") + '"></td><td><select class="fp" aria-label="' + L("Periodicidad", "Frequency") + '">' + PER.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === "1" ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + '</select></td><td><button type="button" class="btn secondary btn-sm fdel" aria-label="' + L("Quitar", "Remove") + '">×</button></td>';
+      $("#famRows").appendChild(tr);
+      tr.querySelectorAll("input,select").forEach(function (e) { e.addEventListener("input", calcF); e.addEventListener("change", calcF); });
+      tr.querySelector(".fdel").addEventListener("click", function () { tr.remove(); calcF(); });
+    };
+    var calcF = function () {
+      var rows = $$("#famRows tr"), items = [], wrong = false;
+      rows.forEach(function (tr) { var a = num(tr.querySelector(".fa")); if (a === null) return; if (Number.isNaN(a) || a < 0) { wrong = true; return; } items.push({ n: tr.querySelector(".fn").value.trim() || L("Seguro", "Policy"), y: a * Number(tr.querySelector(".fp").value) }); });
+      var ing = n("#famIng"), out = $("#famResult");
+      if (wrong || (ing !== null && (Number.isNaN(ing) || ing < 0))) { out.innerHTML = "<p>" + BADMSG + "</p>"; return; }
+      if (!items.length) { out.innerHTML = "<p>" + L("Escribe el importe de cada seguro.", "Enter the amount of each policy.") + "</p>"; return; }
+      var tot = items.reduce(function (s, x) { return s + x.y; }, 0); items.sort(function (a, b) { return b.y - a.y; });
+      out.innerHTML = "<p>" + L("Gasto total en seguros: ", "Total insurance spend: ") + "<strong>" + f(tot) + L(" al año", " a year") + "</strong> (" + f(tot / 12) + L(" al mes", " a month") + ")" + (ing ? L(", el ", ", ") + (tot / ing * 100).toFixed(1).replace(".", EN ? "." : ",") + L(" % de vuestros ingresos", "% of your income") : "") + ".</p><ul>" +
+        items.map(function (x) { return "<li>" + esc(x.n) + ": " + f(x.y) + " (" + Math.round(x.y / tot * 100) + " %)</li>"; }).join("") + "</ul>";
+    };
+    DEF.forEach(addRow);
+    $("#famAdd").addEventListener("click", function () { addRow(""); });
+    $("#famIng").addEventListener("input", calcF);
+    calcF();
+  }
+})();
