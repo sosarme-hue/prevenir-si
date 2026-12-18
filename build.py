@@ -5,6 +5,13 @@ Lee las páginas de src/ (Markdown con cabecera) y escribe la web en dist/.
 Uso: pip install markdown && python3 build.py
 """
 import hashlib, html, json, re, shutil
+_IV = {}
+def iv(im):
+    """Versión corta de una imagen (hash del archivo) para que el navegador no use la copia vieja."""
+    if im not in _IV:
+        f = __import__("pathlib").Path(__file__).parent / "assets" / "img" / (im + ".webp")
+        _IV[im] = hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
+    return _IV[im]
 VER = hashlib.md5(b"".join(p.read_bytes() for p in sorted(__import__("pathlib").Path(__file__).parent.joinpath("assets").glob("*.*")))).hexdigest()[:8]
 from pathlib import Path
 
@@ -661,7 +668,7 @@ def img_of(p):
 def card(p, depth):
     pre = P(depth)
     im = img_of(p)
-    pic = f'<img class="card-img" src="{pre}assets/img/{im}.webp" alt="" loading="lazy" width="600" height="300">' if im else ""
+    pic = f'<img class="card-img" src="{pre}assets/img/{im}.webp?v={iv(im)}" alt="" loading="lazy" width="600" height="300">' if im else ""
     return (f'<a class="card link-card{" has-img" if im else ""}" href="{pre}{url_of(p["key"])}">{pic}<h3>{esc(p.get("short", p["title"]))}</h3>' +
             (f'<p class="post-date">{fecha_txt(p["fecha"], p["lang"])}</p>' if p.get("fecha") else "") + f'<p>{esc(p["desc"])}</p><span class="more">{T[p["lang"]]["read"]}</span></a>')
 
@@ -690,7 +697,7 @@ def render_page(page, pages):
     sec = page["section"]
     eyebrow = page.get("eyebrow") or (pages[sec].get("short", pages[sec]["title"]) if sec in pages and sec != key else "")
     im = img_of(page)
-    pic = f'<img class="hero-img" src="{pre}assets/img/{im}.webp" alt="" width="1200" height="600">' if im else ""
+    pic = f'<img class="hero-img" src="{pre}assets/img/{im}.webp?v={iv(im)}" alt="" width="1200" height="600">' if im else ""
     out.append(f'<section class="page-hero{" has-img" if im else ""}"><div class="wrap"><div><div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(page["title"])}</h1>'
                f'<p class="lead">{esc(page.get("lead", page["desc"]))}</p>' + (f'<p class="post-date">{fecha_txt(page["fecha"], lang)}</p>' if page.get("fecha") else "") + f'</div>{pic}</div></section>')
     if key in ("buscar", "en/search"):
@@ -741,13 +748,13 @@ def render_home(pages, lang):
     sec = lambda name: SECTIONS[lang][[s for s, _ in SECTIONS["es"]].index(name)][0]
     seguros = children(pages, sec("seguros"))
     data = [[p["key"].split("/")[-1], p.get("short", p["title"]), p["desc"], p.get("filtro"),
-             (P(depth) + "assets/img/" + img_of(p) + ".webp") if img_of(p) else ""] for p in seguros if p.get("filtro")]
+             (P(depth) + "assets/img/" + img_of(p) + ".webp?v=" + iv(img_of(p))) if img_of(p) else ""] for p in seguros if p.get("filtro")]
     cards = lambda name, n: "".join(card(p, depth) for p in children(pages, sec(name))[:n])
     tpl = (tpl.replace("{{SEGUROS_JSON}}", json.dumps(data, ensure_ascii=False))
               .replace("{{PREVENCION}}", cards("prevencion", 6))
               .replace("{{DERECHOS}}", cards("derechos", 3))
               .replace("{{HERRAMIENTAS}}", cards("herramientas", 6))
-              .replace("{{PRE}}", P(depth)))
+              .replace("{{PRE}}", P(depth)).replace('id="promo"', 'id="promo" data-iv=\'' + json.dumps({k: iv(k) for k in ("hogar","coche","salud","viaje","mascotas","vida","negocio","decesos")}) + '\''))
     ld = [{"@context": "https://schema.org", "@type": "Organization", "name": NAME, "url": SITE + "/", "email": MAIL}]
     write(key, head(page, depth, ld) + header(page, depth) + tpl + footer(page, depth) + "</body></html>")
 
