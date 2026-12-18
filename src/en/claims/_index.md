@@ -20,7 +20,7 @@ es: siniestros
 <label class="check"><input type="checkbox"><span>Police report or accident statement, if applicable</span></label>
 <label class="check"><input type="checkbox"><span>Insurer's replies kept in writing</span></label>
 <p class="small" data-count></p>
-<p><a href="/herramientas/modelos-de-carta/#siniestro">Letter template for reporting a loss</a></p>
+<p><a href="/en/tools/letter-templates/#siniestro">Letter template for reporting a loss</a></p>
 </div>
 
 ## Choose your situation

@@ -1,14 +1,31 @@
 /* prevenir.si · interacción. Todo funciona en el navegador: no se envía ningún dato. */
+/* Lectura única de importes para todas las herramientas.
+   Castellano: 1500 · 1.500 · 1500,50 · 1.500,50 · 1.250.000,75   Inglés: 1500 · 1,500 · 1500.50 · 1,500.50
+   Devuelve null si está vacío y NaN si el formato es ambiguo o no válido (por ejemplo 1.5 en castellano o 1,5 en inglés). */
+window.PSNum = (function () {
+  var EN = document.documentElement.lang === "en";
+  var parse = function (raw) {
+    var v = String(raw == null ? "" : raw).replace(/[\s\u00a0\u202f€$£]/g, "");
+    if (v === "") return null;
+    var th = EN ? "," : ".", dec = EN ? "." : ",";
+    var T = th === "." ? "\\." : ",", D = dec === "." ? "\\." : ",";
+    var re = new RegExp("^(\\d+|\\d{1,3}(" + T + "\\d{3})+)(" + D + "\\d+)?$");
+    if (!re.test(v)) return NaN;
+    return Number(v.split(th).join("").replace(dec, "."));
+  };
+  var show = function (n) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { maximumFractionDigits: 2, useGrouping: "always" }).format(n); };
+  return { parse: parse, show: show, EN: EN };
+})();
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var norm = function (s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
-  var fmt = function (n, cur) { return new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " " + (cur || "€"); };
+  var fmt = function (n, cur) { return new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }).format(n) + " " + (cur || "€"); };
   var EN = document.documentElement.lang === "en", L = function (es, en) { return EN ? en : es; };
   var LOC = EN ? "en-GB" : "es-ES";
-  var num = function (el) { if (!el) return null; var s = String(el.value).replace(",", ".").trim(); if (!s) return null; var n = Number(s); return isFinite(n) && n >= 0 ? n : NaN; };
+  var num = function (el) { if (!el) return null; var n = PSNum.parse(el.value); if (n === null) return null; return isFinite(n) && n >= 0 ? n : NaN; };
 
   /* Menú móvil */
   var menu = $("#menu"), nav = $("#nav");
@@ -613,8 +630,8 @@
   if (!$("#simTipo")) return;
   var EN = document.documentElement.lang === "en";
   var L = function (es, en) { return EN ? en : es; };
-  var n = function (id) { var v = ($(id).value || "").replace(/\s/g, "").replace(/\./g, "").replace(",", "."); return v === "" ? null : Number(v); };
-  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(x); };
+  var n = function (id) { return PSNum.parse($(id).value); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" }).format(x); };
   var touched = {};
   ["#simCap", "#simValor"].forEach(function (id) { $(id).addEventListener("input", function () { touched[id] = true; }); });
   var prefill = function () {
@@ -624,7 +641,7 @@
       if (!touched["#simValor"] && m2 && e) $("#simValor").value = Math.round(m2 * e);
       if (!touched["#simCap"] && n("#capContinente")) $("#simCap").value = n("#capContinente");
     } else {
-      document.querySelectorAll("[data-cont], #joyas").forEach(function (i) { var v = Number((i.value || "").replace(/\./g, "").replace(",", ".")); if (v > 0) sum += v; });
+      document.querySelectorAll("[data-cont], #joyas").forEach(function (i) { var v = PSNum.parse(i.value); if (v > 0) sum += v; });
       if (!touched["#simValor"] && sum) $("#simValor").value = Math.round(sum);
       if (!touched["#simCap"] && n("#capCont")) $("#simCap").value = n("#capCont");
     }
@@ -668,9 +685,9 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var EN = document.documentElement.lang === "en";
   var L = function (es, en) { return EN ? en : es; };
-  var n = function (id) { var el = $(id); if (!el) return null; var v = (el.value || "").replace(/\s/g, ""); if (v === "") return null; if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, ""); v = v.replace(",", "."); return Number(v); };
+  var n = function (id) { var el = $(id); if (!el) return null; return PSNum.parse(el.value); };
   var bad = function (arr) { return arr.some(function (x) { return x !== null && (Number.isNaN(x) || x < 0); }); };
-  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Math.round(x)); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" }).format(Math.round(x)); };
   var BADMSG = L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers of zero or more.");
   var bind = function (root, fn) { $$(root + " input, " + root + " select").forEach(function (e) { e.addEventListener("input", fn); e.addEventListener("change", fn); }); fn(); };
 
@@ -792,10 +809,10 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var EN = document.documentElement.lang === "en";
   var L = function (es, en) { return EN ? en : es; };
-  var num = function (el) { if (!el) return null; var v = (el.value || "").replace(/\s/g, ""); if (v === "") return null; if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, ""); return Number(v.replace(",", ".")); };
+  var num = function (el) { if (!el) return null; return PSNum.parse(el.value); };
   var n = function (id) { return num($(id)); };
   var bad = function (arr) { return arr.some(function (x) { return x !== null && (Number.isNaN(x) || x < 0); }); };
-  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Math.round(x)); };
+  var f = function (x) { return new Intl.NumberFormat(EN ? "en-GB" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" }).format(Math.round(x)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var BADMSG = L("Revisa los importes: deben ser números iguales o mayores que cero.", "Check the amounts: they must be numbers of zero or more.");
   var bind = function (root, fn) { $$(root + " input, " + root + " select").forEach(function (e) { e.addEventListener("input", fn); e.addEventListener("change", fn); }); fn(); };
@@ -950,4 +967,20 @@
   render(); stop();
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !userPaused) play(); else if (!e.isIntersecting && playing) stop(); }); }, { threshold: 0.35 }).observe(box);
   else play();
+})();
+
+/* Junto a cada importe, lo que la herramienta ha entendido; aviso si el formato es ambiguo. */
+(function () {
+  var EN = PSNum.EN;
+  var upd = function (el) {
+    if (!el.matches || !el.matches('input[inputmode="decimal"],input[inputmode="numeric"]')) return;
+    var tip = el.nextElementSibling && el.nextElementSibling.classList.contains("num-read") ? el.nextElementSibling : null;
+    var v = PSNum.parse(el.value);
+    if (v === null || (/^\d+$/.test(el.value.trim()) && Number(el.value) < 1000)) { if (tip) tip.textContent = ""; el.removeAttribute("aria-invalid"); return; }
+    if (!tip) { tip = document.createElement("span"); tip.className = "num-read"; tip.setAttribute("aria-live", "polite"); el.insertAdjacentElement("afterend", tip); }
+    if (Number.isNaN(v)) { tip.textContent = EN ? "Format not recognised. Write 1,500 or 1500.50" : "Formato no reconocido. Escribe 1.500 o 1.500,50"; tip.classList.add("bad"); el.setAttribute("aria-invalid", "true"); }
+    else { tip.textContent = (EN ? "Read as " : "Leído: ") + PSNum.show(v); tip.classList.remove("bad"); el.removeAttribute("aria-invalid"); }
+  };
+  document.addEventListener("input", function (e) { upd(e.target); });
+  document.addEventListener("change", function (e) { upd(e.target); });
 })();

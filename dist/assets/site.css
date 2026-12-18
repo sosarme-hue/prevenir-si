@@ -457,3 +457,4 @@ body:has(#heroSearch) #searchOpen{display:none}
 .promo.light .pm-ctrl button{background:#06151b;color:#fff}
 .promo.light .pm-bar{background:#0a8f62}
 .promo.light .pm-card figcaption{color:#fff}.promo.light .pm-card figcaption small{color:#2fe3a3}
+.num-read{display:block;font-size:12px;line-height:1.3;margin-top:3px;color:var(--muted)}.num-read.bad{color:#b42318;font-weight:600}input[aria-invalid="true"]{border-color:#b42318}
