@@ -366,6 +366,22 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "derechos/certificado-de-siniestralidad": "coche",
+    "derechos/buscar-seguros-de-vida-de-un-fallecido": "vida",
+    "derechos/seguro-de-vida-y-sucesiones": "vida",
+    "derechos/informacion-y-entrega-de-la-poliza": "derechos",
+    "derechos/conductor-no-declarado": "coche",
+    "derechos/alcohol-drogas-y-derecho-de-repeticion": "coche",
+    "derechos/coberturas-del-seguro-obligatorio-del-coche": "coche",
+    "derechos/retrasos-y-cancelaciones-de-vuelos": "viaje",
+    "derechos/garantia-legal-y-seguros-de-aparatos": "hogar",
+    "derechos/sobreseguro": "hogar",
+    "derechos/reclamar-en-el-juzgado-sin-abogado": "derechos",
+    "derechos/arbitraje-de-consumo": "derechos",
+    "derechos/seguros-de-tarjetas-y-cuentas": "viaje",
+    "derechos/bonus-malus-y-siniestros": "coche",
+    "derechos/aseguradoras-extranjeras": "derechos",
+    "derechos/cobrar-el-seguro-por-incapacidad": "vida",
     "derechos/libre-eleccion-de-abogado": "derechos",
     "derechos/amortizar-la-hipoteca-y-los-seguros": "hogar",
     "derechos/desgravar-seguros-en-la-renta": "salud",
