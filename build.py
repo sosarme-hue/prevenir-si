@@ -149,6 +149,10 @@ LAWS = [  # (patrón, url, organismo)
     (r"(?:Ley|Law) 15/2009", BOE + "BOE-A-2009-18004", ""),
     (r"Real Decreto 892/2024", BOE + "BOE-A-2024-18614", ""),
     (r"Real Decreto Legislativo 8/2004|Royal Legislative Decree 8/2004", BOE + "BOE-A-2004-18911", "dgsfp"),
+    (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
+    (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
+    (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Ley 9/2017|Law 9/2017", BOE + "BOE-A-2017-12902", "dgsfp"),
     (r"Real Decreto Legislativo 7/2004|Royal Legislative Decree 7/2004", BOE + "BOE-A-2004-18910", "ccs"),
     (r"Real Decreto 300/2004|Royal Decree 300/2004", BOE + "BOE-A-2004-3373", "ccs"),
     (r"Real Decreto 63/1994|Royal Decree 63/1994", BOE + "BOE-A-1994-3565", "dgsfp"),
@@ -348,6 +352,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "seguros/seguro-escolar": "accidentes", "seguros/salud-para-residencia-y-visados": "salud", "seguros/drones": "viaje",
+    "seguros/movil-y-electronica": "hogar", "seguros/responsabilidad-medioambiental": "negocio", "seguros/caucion-y-credito": "negocio",
+    "seguros/autocaravanas-y-caravanas": "viaje", "seguros/hospitalizacion-y-subsidio": "salud",
     "seguros": "portada", "seguros/hogar": "hogar", "seguros/salud": "salud", "seguros/vida": "vida",
     "seguros/coche-y-moto": "coche", "seguros/viaje": "viaje", "seguros/accidentes": "accidentes",
     "seguros/dependencia": "dependencia", "seguros/decesos": "decesos", "seguros/mascotas": "mascotas",
