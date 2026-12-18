@@ -874,3 +874,79 @@
     calcF();
   }
 })();
+
+/* Portada: vídeo animado que explica la web (escenas con tipografía, cifras, fichas y pasos) */
+(function () {
+  var box = document.getElementById("promo");
+  if (!box) return;
+  var EN = document.documentElement.lang === "en", pre = box.getAttribute("data-pre") || "";
+  var L = function (es, en) { return EN ? en : es; };
+  var IMG = function (k) { return pre + "assets/img/" + k + ".webp"; };
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var words = function (h) { return h.split(/(<br>)/).map(function (p) { return p === "<br>" ? p : p.split(" ").map(function (w) { return w ? '<span class="w"><span>' + w + "</span></span>" : ""; }).join(" "); }).join(""); };
+  var STATS = [[45, L("tipos de seguro explicados", "types of insurance explained")], [50, L("guías para cuando pasa algo", "guides for when something happens")], [60, L("consejos para prevenir", "prevention guides")], [14, L("herramientas gratuitas", "free tools")]];
+  var CARDS = [["hogar", L("Hogar", "Home")], ["coche", L("Coche y moto", "Car and motorbike")], ["salud", L("Salud", "Health")], ["viaje", L("Viaje", "Travel")], ["mascotas", L("Mascotas", "Pets")], ["vida", L("Vida", "Life")], ["negocio", L("Negocio", "Business")], ["decesos", L("Decesos", "Funeral")]];
+  var STEPS = [[L("Seguridad primero", "Safety first"), L("Ante un peligro, llama al 112", "In danger, call 112")], [L("Avisa a tu seguro", "Tell your insurer"), L("Cuanto antes, por escrito", "As soon as possible, in writing")], [L("Documenta los daños", "Record the damage"), L("Fotos, facturas y testigos", "Photos, receipts and witnesses")], [L("Reclama si no cuadra", "Complain if it is wrong"), L("Tienes derechos y plazos", "You have rights and deadlines")]];
+  var CHECK = [[L("Coberturas y capitales", "Cover and limits"), L("Qué protege", "What it protects")], [L("Exclusiones", "Exclusions"), L("Qué deja fuera", "What it leaves out")], [L("Franquicia", "Excess"), L("Qué pagas tú", "What you pay")], [L("Renovación", "Renewal"), L("Cómo salir a tiempo", "How to leave in time")]];
+  var logo = '<span class="pm-logo">prevenir<i>.si</i></span>';
+  box.innerHTML =
+    '<div class="pm-stage" role="img" aria-label="' + L("Animación: qué ofrece prevenir.si", "Animation: what prevenir.si offers") + '">' +
+    '<div class="pm-bg"><i class="pm-b1"></i><i class="pm-b2"></i></div>' +
+    '<section class="pm-sc" data-d="4.2"><div class="pm-c">' + logo + '<h2 class="pm-h">' + words(L("Seguros,<br>con las cosas <em>claras.</em>", "Insurance,<br>made <em>clear.</em>")) + "</h2></div></section>" +
+    '<section class="pm-sc" data-d="3.6"><div class="pm-c"><h2 class="pm-h">' + words(L("¿Sabes qué<br>cubre tu <em>seguro?</em>", "Do you know<br>what your <em>policy</em><br>covers?")) + "</h2></div></section>" +
+    '<section class="pm-sc" data-d="6.4" id="pmStats"><div class="pm-c"><span class="pm-tag">' + L("Todo explicado, gratis", "All explained, for free") + '</span><div class="pm-num" id="pmNum">0</div><p class="pm-sub" id="pmLab"></p><div class="pm-dash" id="pmDash">' + STATS.map(function () { return "<i></i>"; }).join("") + "</div></div></section>" +
+    '<section class="pm-sc" data-d="8.4" id="pmCards"><div class="pm-c pm-top"><span class="pm-tag">' + L("Qué cubre · Qué deja fuera", "What it covers · What it leaves out") + '</span><div class="pm-deck" id="pmDeck">' +
+      CARDS.map(function (c) { return '<figure class="pm-card"><img src="' + IMG(c[0]) + '" alt="" loading="lazy" width="1200" height="600"><figcaption><small>' + L("Seguro de", "Insurance") + "</small>" + esc(c[1]) + "</figcaption></figure>"; }).join("") +
+    "</div></div></section>" +
+    '<section class="pm-sc" data-d="7.6" id="pmSteps"><div class="pm-c pm-left"><span class="pm-tag">' + L("Si pasa algo", "If something happens") + '</span><div class="pm-step"><span id="pmStepN"></span><small> / 04</small></div><div class="pm-stepname" id="pmStepT"></div><div class="pm-stepsub" id="pmStepS"></div><div class="pm-dash" id="pmSDash">' + STEPS.map(function () { return "<i></i>"; }).join("") + "</div></div></section>" +
+    '<section class="pm-sc" data-d="6.2" id="pmCheck"><div class="pm-c pm-left"><span class="pm-tag">' + L("Antes de firmar", "Before you sign") + '</span><h2 class="pm-h pm-hs">' + words(L("No te quedes<br>solo con el <em>precio.</em>", "Look beyond<br>the <em>price.</em>")) + '</h2><ul class="pm-list">' +
+      CHECK.map(function (c) { return "<li><span>" + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></li>"; }).join("") + "</ul></div></section>" +
+    '<section class="pm-sc" data-d="6"><div class="pm-c">' + logo + '<h2 class="pm-h">' + words(L("Información clara.<br><em>Sin vender seguros.</em>", "Clear information.<br><em>No sales pitch.</em>")) + '</h2><a class="pm-cta" href="' + pre + L("seguros/", "en/insurance/") + '">' + L("Explorar seguros →", "Explore insurance →") + '</a><p class="pm-note">' + L("Gratis · Sin registro · Castellano e inglés", "Free · No sign-up · English and Spanish") + "</p></div></section>" +
+    '<div class="pm-bar" id="pmBar"></div><div class="pm-ctrl"><button type="button" id="pmPP">' + L("Pausa", "Pause") + '</button><button type="button" id="pmRe">' + L("Repetir", "Replay") + "</button></div></div>";
+  var scenes = [].slice.call(box.querySelectorAll(".pm-sc")), D = scenes.map(function (s) { return +s.getAttribute("data-d"); });
+  var starts = [], tot = 0; D.forEach(function (d) { starts.push(tot); tot += d; });
+  var cur = -1, t = 0, last = 0, playing = false, userPaused = false, raf;
+  var num = box.querySelector("#pmNum"), lab = box.querySelector("#pmLab"), dash = box.querySelectorAll("#pmDash i");
+  var cards = box.querySelectorAll(".pm-card"), stN = box.querySelector("#pmStepN"), stT = box.querySelector("#pmStepT"), stS = box.querySelector("#pmStepS"), sdash = box.querySelectorAll("#pmSDash i");
+  var lis = box.querySelectorAll(".pm-list li"), bar = box.querySelector("#pmBar"), pp = box.querySelector("#pmPP");
+  function scene(k, lt) {
+    var id = scenes[k].id;
+    if (id === "pmStats") {
+      var per = D[k] / STATS.length, i = Math.min(STATS.length - 1, Math.floor(lt / per)), f = Math.min(1, (lt - i * per) / (per * 0.55));
+      num.textContent = Math.round(STATS[i][0] * (1 - Math.pow(1 - f, 3)));
+      if (lab.getAttribute("data-i") != i) { lab.setAttribute("data-i", i); lab.textContent = STATS[i][1]; }
+      dash.forEach(function (d, j) { d.classList.toggle("on", j === i); });
+    } else if (id === "pmCards") {
+      var n = cards.length, p = lt / (D[k] / n), c = Math.floor(p) % n;
+      cards.forEach(function (el, j) { var o = (j - c + n) % n; el.setAttribute("data-o", o === n - 1 ? "out" : o > 2 ? "x" : o); });
+    } else if (id === "pmSteps") {
+      var s = Math.min(STEPS.length - 1, Math.floor(lt / (D[k] / STEPS.length)));
+      if (stN.textContent !== "0" + (s + 1)) { stN.textContent = "0" + (s + 1); stT.textContent = STEPS[s][0]; stS.textContent = STEPS[s][1]; stT.classList.remove("in"); void stT.offsetWidth; stT.classList.add("in"); }
+      sdash.forEach(function (d, j) { d.classList.toggle("on", j <= s); });
+    } else if (id === "pmCheck") {
+      lis.forEach(function (li, j) { li.classList.toggle("on", lt > 0.9 + j * 0.8); });
+    }
+  }
+  function render() {
+    if (t < 0.05) stN.textContent = "";
+    var k = 0; while (k < scenes.length - 1 && t >= starts[k + 1]) k++;
+    if (k !== cur) { scenes.forEach(function (s, j) { s.classList.toggle("on", j === k); }); cur = k; }
+    scene(k, t - starts[k]);
+    bar.style.width = (100 * t / tot) + "%";
+  }
+  function loop(now) {
+    if (!playing) return;
+    t += Math.min(0.1, (now - last) / 1000); last = now;
+    if (t >= tot + 1.5) { t = 0; cur = -1; }
+    render(); raf = requestAnimationFrame(loop);
+  }
+  function play() { if (playing) return; playing = true; pp.textContent = L("Pausa", "Pause"); last = performance.now(); raf = requestAnimationFrame(loop); }
+  function stop() { playing = false; cancelAnimationFrame(raf); pp.textContent = L("Seguir", "Play"); }
+  pp.addEventListener("click", function () { if (playing) { stop(); userPaused = true; } else { userPaused = false; play(); } });
+  box.querySelector("#pmRe").addEventListener("click", function () { t = 0; cur = -1; render(); userPaused = false; play(); });
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) { t = starts[scenes.length - 1] + 2; render(); stop(); userPaused = true; return; }
+  render(); stop();
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !userPaused) play(); else if (!e.isIntersecting && playing) stop(); }); }, { threshold: 0.35 }).observe(box);
+  else play();
+})();
