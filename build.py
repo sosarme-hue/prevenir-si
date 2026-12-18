@@ -366,6 +366,18 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "guias/seguros-para-abogados-y-asesores": "rc-profesional",
+    "guias/seguros-para-construccion-y-reformas": "negocio",
+    "guias/seguros-para-tiendas-online": "negocio",
+    "guias/seguros-para-taxi-y-vtc": "coche",
+    "guias/llegar-a-espana-que-seguros": "viaje",
+    "guias/jubilados-europeos-en-espana": "salud",
+    "guias/nomadas-digitales-y-visados": "viaje",
+    "guias/conducir-con-permiso-extranjero": "coche",
+    "guias/comparar-seguros-de-hogar": "hogar",
+    "guias/comparar-seguros-de-coche": "coche",
+    "guias/comparar-seguros-de-salud": "salud",
+    "guias/comparar-seguros-de-vida": "vida",
     "guias/tener-un-bebe": "salud",
     "guias/casarse-o-pareja-de-hecho": "vida",
     "guias/hijos-estudiando-fuera": "viaje",
