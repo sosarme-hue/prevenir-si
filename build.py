@@ -217,18 +217,18 @@ def sources(body, lang):
         review = ("\n\n**Revisión**\n\n"
                   f"- **País de aplicación:** España.\n"
                   f"- **Organismo de referencia:** {org_txt}.\n"
-                  f"- **Autor del contenido:** Alejandro Rosàs Navarro.\n"
+                  f"- **Autor del contenido:** Alejandro Rosàs Navarro, médico de familia y epidemiólogo.\n"
                   f"- **Última revisión:** 18 de diciembre de 2026.\n"
-                  f"- **Revisión jurídica externa:** pendiente. Este texto es divulgativo y no sustituye el asesoramiento de un profesional ni lo que diga tu póliza.\n")
+                  f"- **Revisión jurídica:** este texto no lo ha revisado un abogado. Es información general basada en la normativa citada, no asesoramiento jurídico, y lo que diga tu póliza prevalece. Si hay mucho en juego, consulta con un abogado, la OMIC o una asociación de consumidores.\n")
     else:
         title = "## Sources and review"
         intro = "Applicable law (links go to the official consolidated text in the BOE, Spain's official gazette):"
         review = ("\n\n**Review**\n\n"
                   f"- **Applicable jurisdiction:** Spain.\n"
                   f"- **Reference body:** {org_txt}.\n"
-                  f"- **Author:** Alejandro Rosàs Navarro.\n"
+                  f"- **Author:** Alejandro Rosàs Navarro, family doctor and epidemiologist.\n"
                   f"- **Last reviewed:** 18 December 2026.\n"
-                  f"- **External legal review:** pending. This is general information, not legal advice, and your policy wording prevails.\n")
+                  f"- **Legal review:** this text has not been reviewed by a lawyer. It is general information based on the law cited, not legal advice, and your policy wording prevails. If a lot is at stake, ask a lawyer, your local consumer office (OMIC) or a consumer association.\n")
     new = "\n\n" + intro + "\n" + "\n".join(out).rstrip() + review + "\n"
     return body[:m.start()] + title + new + body[end:]
 

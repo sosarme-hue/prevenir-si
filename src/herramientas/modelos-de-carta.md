@@ -22,7 +22,7 @@ Rellena los campos y la carta se completa sola. **No se envía ni se guarda nada
 :::
 
 ::: alerta
-**Modelos orientativos, pendientes de revisión jurídica externa.** Los modelos de reclamación por indemnización insuficiente, informe pericial, cambios en el contrato, copia de póliza, cambio de capitales, devolución de prima y certificado de siniestralidad se han redactado a partir de la Ley de Contrato de Seguro, pero todavía no los ha revisado un abogado. Si hay mucho dinero en juego, consulta con un profesional o con una asociación de consumidores antes de enviarlos.
+**Modelos orientativos, no revisados por un abogado.** Los modelos de reclamación por indemnización insuficiente, informe pericial, cambios en el contrato, copia de póliza, cambio de capitales, devolución de prima y certificado de siniestralidad se han redactado a partir de la Ley de Contrato de Seguro, y no los ha revisado un abogado. Si hay mucho dinero en juego, consulta con un profesional o con una asociación de consumidores antes de enviarlos.
 :::
 
 ## Qué modelo usar

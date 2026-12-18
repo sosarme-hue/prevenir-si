@@ -23,7 +23,7 @@ Fill in the fields and the letter completes itself. The letter is generated **in
 :::
 
 ::: alerta
-**Templates for guidance, pending external legal review.** The templates for disputing a low payout, the loss adjuster's report, policy changes, a copy of the policy, changing sums insured, premium refunds and claims history certificates are based on Spain's Insurance Contract Act, but have not yet been reviewed by a lawyer. If a lot of money is at stake, check with a professional or a consumer association before sending them.
+**Templates for guidance, not reviewed by a lawyer.** The templates for disputing a low payout, the loss adjuster's report, policy changes, a copy of the policy, changing sums insured, premium refunds and claims history certificates are based on Spain's Insurance Contract Act, and have not been reviewed by a lawyer. If a lot of money is at stake, check with a professional or a consumer association before sending them.
 :::
 
 ## Which template to use
