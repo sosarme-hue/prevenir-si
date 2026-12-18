@@ -357,3 +357,4 @@ header{background:#07161df5}
 @media print{.acc-list[hidden]{display:none!important}#accTipo{border:0}}
 @media(max-width:640px){.tool .tablewrap{overflow-x:auto;max-width:100%}.famtable input,.famtable select{min-width:0;padding:7px 6px}.famtable td{padding:6px 4px}.healthtable input,.healthtable select{min-width:78px}}
 .post-date{font-size:13px;font-weight:600;color:var(--green);margin:2px 0 6px;text-transform:uppercase;letter-spacing:.04em}.page-hero .post-date{color:#7ee2b8;margin-top:10px}
+body:has(#heroSearch) #searchOpen{display:none}
