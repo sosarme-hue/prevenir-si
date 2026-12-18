@@ -31,9 +31,9 @@ GA_ID = ""
 # Secciones: carpeta, título del menú, título de la portada de sección, entradilla
 SECTIONS = {
     "es": [("seguros", "Seguros"), ("prevencion", "Prevención"), ("siniestros", "Siniestros"),
-           ("derechos", "Tus derechos"), ("ciberseguridad", "Ciberseguridad"), ("herramientas", "Herramientas"), ("guias", "Guías"), ("paises", "Tu país"), ("blog", "Blog")],
+           ("derechos", "Tus derechos"), ("ciberseguridad", "Ciberseguridad"), ("extranjeros", "Extranjeros"), ("herramientas", "Herramientas"), ("guias", "Guías"), ("paises", "Tu país"), ("blog", "Blog")],
     "en": [("en/insurance", "Insurance"), ("en/prevention", "Prevention"), ("en/claims", "Claims"),
-           ("en/rights", "Your rights"), ("en/cybersecurity", "Cybersecurity"), ("en/tools", "Tools"), ("en/guides", "Guides"), ("en/countries", "Your country"), ("en/blog", "Blog")],
+           ("en/rights", "Your rights"), ("en/cybersecurity", "Cybersecurity"), ("en/expats", "Expats"), ("en/tools", "Tools"), ("en/guides", "Guides"), ("en/countries", "Your country"), ("en/blog", "Blog")],
 }
 PROJECT = {"es": "proyecto", "en": "en/project"}
 BLOG = ("blog", "en/blog")
@@ -387,6 +387,17 @@ IMG = {
     "siniestros": "siniestros",
     "prevencion": "prevencion",
     "derechos": "derechos",
+    "extranjeros": "p/extr-index",
+    "extranjeros/seguro-de-hogar-al-comprar-vivienda": "p/extr-seguro-de-hogar-al-comprar-vivienda",
+    "extranjeros/seguro-de-coche-para-residentes-extranjeros": "p/extr-seguro-de-coche-para-residentes-extranjeros",
+    "extranjeros/seguro-de-salud-privado-para-extranjeros": "p/extr-seguro-de-salud-privado-para-extranjeros",
+    "extranjeros/seguros-exigidos-para-la-residencia": "p/extr-seguros-exigidos-para-la-residencia",
+    "extranjeros/pensionistas-britanicos-en-espana": "p/extr-pensionistas-britanicos-en-espana",
+    "extranjeros/cancelar-seguros-al-irse-de-espana": "p/extr-cancelar-seguros-al-irse-de-espana",
+    "extranjeros/seguro-de-vivienda-vacacional": "p/extr-seguro-de-vivienda-vacacional",
+    "extranjeros/reclamar-tras-una-inundacion": "p/extr-reclamar-tras-una-inundacion",
+    "extranjeros/seguro-de-viaje-para-visitar-espana": "p/extr-seguro-de-viaje-para-visitar-espana",
+    "extranjeros/entender-un-contrato-de-seguro-espanol": "p/extr-entender-un-contrato-de-seguro-espanol",
     "ciberseguridad/compras-online-seguras": "p/cibe-compras-online-seguras",
     "ciberseguridad/copias-de-seguridad": "p/cibe-copias-de-seguridad",
     "ciberseguridad/denunciar-un-ciberdelito": "p/cibe-denunciar-un-ciberdelito",
@@ -684,6 +695,12 @@ def render_page(page, pages):
     depth = key.count("/") + 1
     pre = P(depth)
     body = md(sources(page["body"], lang), depth, lang)
+    if page["section"] in ("extranjeros", "en/expats"):
+        body = ('<div class="box box-clave juris-es"><p><strong>Applies to Spain only.</strong> This section explains Spanish rules for people who live in, move to, visit or own property in Spain. '
+                'Insurance law and practice in the UK, Ireland, the US, Canada, Australia and other English-speaking countries are different: check them separately with your home insurer or regulator.</p></div>'
+                if lang == "en" else
+                '<div class="box box-clave juris-es"><p><strong>Solo para España.</strong> Esta sección explica las normas españolas para quien vive, se instala, viaja o tiene una vivienda en España. '
+                'En otros países las leyes y la práctica del seguro son distintas: si te interesa otro país, consulta <a href="' + P(depth) + 'paises/">Tu país</a>.</p></div>') + body
     ld = []
     if page.get("faq") == "si":
         faqs = re.findall(r'<h3 id="[^"]+">(.*?\?)</h3>\s*<p>(.*?)</p>', body, re.S)
