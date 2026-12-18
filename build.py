@@ -152,6 +152,8 @@ LAWS = [  # (patrón, url, organismo)
     (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
     (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
     (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Código Penal|Criminal Code", BOE + "BOE-A-1995-25444", ""),
+    (r"Ley 1/2000|Law 1/2000", BOE + "BOE-A-2000-323", ""),
     (r"Real Decreto-ley 19/2018|Royal Decree-Law 19/2018", BOE + "BOE-A-2018-16036", "bde"),
     (r"Ley 39/2015|Law 39/2015", BOE + "BOE-A-2015-10565", ""),
     (r"Ley 40/2015|Law 40/2015", BOE + "BOE-A-2015-10566", ""),
@@ -357,6 +359,9 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "siniestros/granizo-sobre-el-coche": "coche", "siniestros/atropello-a-peaton-o-ciclista": "accidentes", "siniestros/danos-a-un-coche-de-alquiler": "viaje",
+    "siniestros/accidente-de-un-hijo-en-el-colegio": "accidentes", "siniestros/danos-causados-por-tus-hijos": "hogar", "siniestros/humedades-y-goteras": "comunidad",
+    "siniestros/lesion-en-un-local-o-comercio": "negocio", "siniestros/ocupacion-ilegal-de-la-vivienda": "hogar",
     "siniestros/caida-en-la-via-publica": "accidentes", "siniestros/arbol-o-cornisa-sobre-el-coche": "coche", "siniestros/equipaje-perdido-o-danado": "viaje",
     "siniestros/fraude-bancario-y-ciberestafa": "negocio", "siniestros/danos-en-una-vivienda-alquilada": "alquiler", "siniestros/danos-por-obras-del-vecino": "comunidad",
     "siniestros/accidente-haciendo-deporte": "accidentes", "siniestros/atencion-medica-en-el-extranjero": "viaje",
