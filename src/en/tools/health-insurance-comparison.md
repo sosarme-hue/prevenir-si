@@ -11,7 +11,7 @@ The premium is not everything: with co-payments, a cheap policy can turn out exp
 <div class="tool" id="saludTool">
 <h3>Your expected use per year</h3>
 <div class="fields3"><label>GP or paediatrician visits<input id="uG" inputmode="decimal" placeholder="4"></label><label>Specialist visits<input id="uE" inputmode="decimal" placeholder="3"></label><label>Tests (blood tests, X-rays…)<input id="uP" inputmode="decimal" placeholder="2"></label></div>
-<div class="tablewrap"><table class="healthtable"><thead><tr><th></th><th>Offer 1</th><th>Offer 2</th><th>Offer 3</th></tr></thead><tbody>
+<div class="tablewrap"><table class="healthtable"><thead><tr><td></td><th>Offer 1</th><th>Offer 2</th><th>Offer 3</th></tr></thead><tbody>
 <tr><th scope="row">Name</th><td><input data-h="name" data-i="0" placeholder="Offer 1"></td><td><input data-h="name" data-i="1" placeholder="Offer 2"></td><td><input data-h="name" data-i="2" placeholder="Offer 3"></td></tr>
 <tr><th scope="row">Monthly premium (€)</th><td><input data-h="prima" data-i="0" inputmode="decimal"></td><td><input data-h="prima" data-i="1" inputmode="decimal"></td><td><input data-h="prima" data-i="2" inputmode="decimal"></td></tr>
 <tr><th scope="row">GP co-payment (€)</th><td><input data-h="cG" data-i="0" inputmode="decimal"></td><td><input data-h="cG" data-i="1" inputmode="decimal"></td><td><input data-h="cG" data-i="2" inputmode="decimal"></td></tr>

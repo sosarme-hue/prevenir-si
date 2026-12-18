@@ -10,7 +10,7 @@ La prima no lo es todo: con copagos, un seguro barato puede salir caro si vas mu
 <div class="tool" id="saludTool">
 <h3>Tu uso previsto al año</h3>
 <div class="fields3"><label>Consultas de medicina general o pediatría<input id="uG" inputmode="decimal" placeholder="4"></label><label>Consultas de especialista<input id="uE" inputmode="decimal" placeholder="3"></label><label>Pruebas (análisis, radiografías…)<input id="uP" inputmode="decimal" placeholder="2"></label></div>
-<div class="tablewrap"><table class="healthtable"><thead><tr><th></th><th>Oferta 1</th><th>Oferta 2</th><th>Oferta 3</th></tr></thead><tbody>
+<div class="tablewrap"><table class="healthtable"><thead><tr><td></td><th>Oferta 1</th><th>Oferta 2</th><th>Oferta 3</th></tr></thead><tbody>
 <tr><th scope="row">Nombre</th><td><input data-h="name" data-i="0" placeholder="Oferta 1"></td><td><input data-h="name" data-i="1" placeholder="Oferta 2"></td><td><input data-h="name" data-i="2" placeholder="Oferta 3"></td></tr>
 <tr><th scope="row">Prima mensual (€)</th><td><input data-h="prima" data-i="0" inputmode="decimal"></td><td><input data-h="prima" data-i="1" inputmode="decimal"></td><td><input data-h="prima" data-i="2" inputmode="decimal"></td></tr>
 <tr><th scope="row">Copago medicina general (€)</th><td><input data-h="cG" data-i="0" inputmode="decimal"></td><td><input data-h="cG" data-i="1" inputmode="decimal"></td><td><input data-h="cG" data-i="2" inputmode="decimal"></td></tr>

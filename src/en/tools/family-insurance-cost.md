@@ -9,7 +9,7 @@ rel: en/guides/duplicate-insurance, en/tools/duplicate-cover-checker, en/guides/
 Many policies are paid in separate bills through the year and it is hard to know what they add up to. Add each policy with its price and how often you pay.
 
 <div class="tool" id="famTool">
-<div class="tablewrap"><table class="famtable"><thead><tr><th>Policy</th><th>Amount (€)</th><th>Paid</th><th></th></tr></thead><tbody id="famRows"></tbody></table></div>
+<div class="tablewrap"><table class="famtable"><thead><tr><th>Policy</th><th>Amount (€)</th><th>Paid</th><td></td></tr></thead><tbody id="famRows"></tbody></table></div>
 <div class="btn-row"><button type="button" class="btn secondary btn-sm" id="famAdd">Add another policy</button></div>
 <div class="fields"><label>Household net annual income (€, optional)<input id="famIng" inputmode="decimal"></label></div>
 <div class="result" id="famResult" role="status" aria-live="polite"></div>

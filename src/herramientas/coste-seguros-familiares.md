@@ -8,7 +8,7 @@ rel: guias/seguros-duplicados, herramientas/detector-de-seguros-duplicados, guia
 Muchos seguros se pagan en recibos sueltos a lo largo del año y es difícil saber cuánto suman. Añade cada seguro con su precio y su periodicidad.
 
 <div class="tool" id="famTool">
-<div class="tablewrap"><table class="famtable"><thead><tr><th>Seguro</th><th>Importe (€)</th><th>Se paga</th><th></th></tr></thead><tbody id="famRows"></tbody></table></div>
+<div class="tablewrap"><table class="famtable"><thead><tr><th>Seguro</th><th>Importe (€)</th><th>Se paga</th><td></td></tr></thead><tbody id="famRows"></tbody></table></div>
 <div class="btn-row"><button type="button" class="btn secondary btn-sm" id="famAdd">Añadir otro seguro</button></div>
 <div class="fields"><label>Ingresos netos anuales del hogar (€, opcional)<input id="famIng" inputmode="decimal"></label></div>
 <div class="result" id="famResult" role="status" aria-live="polite"></div>

@@ -318,7 +318,7 @@ def head(page, depth, extra_ld=None):
     pre, lang, key = P(depth), page["lang"], page["key"]
     title, desc = page["title"], page["desc"]
     canon = f"{SITE}/{url_of(key)}"
-    full = f"{title} · {NAME}" if key not in ("index", "en") else f"{NAME} · {TAGLINE if lang == 'es' else 'Insurance, made clear'}"
+    full = f"{title} · {NAME}" if key not in ("index", "en") else ("Seguros en España explicados: coberturas y derechos · prevenir.si" if lang == "es" else "Insurance in Spain explained: cover and rights · prevenir.si")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": lang}]
     if extra_ld:
         ld += extra_ld
@@ -352,7 +352,7 @@ def header(page, depth):
     sw = f'<a class="lang" href="{pre}{url_of(other)}" hreflang="{"en" if lang == "es" else "es"}" lang="{"en" if lang == "es" else "es"}">{t["other"]}</a>'
     tag = TAGLINE if lang == "es" else "Insurance, made clear"
     return f"""<a class="skip" href="#main">{'Saltar al contenido' if lang == 'es' else 'Skip to content'}</a>
-<div class="top"><div class="wrap"><span>{t['top1']}</span><span>{t['top2']} · {sw}</span></div></div>
+<div class="top" role="region" aria-label="{"Aviso" if lang == "es" else "Notice"}"><div class="wrap"><span>{t['top1']}</span><span>{t['top2']} · {sw}</span></div></div>
 <header><div class="wrap bar"><a class="brand" href="{home_of(lang, pre)}">prevenir<span>.si</span><small>{tag}</small></a><nav id="nav">{links}<a class="lang-m" href="{pre}{url_of(other)}">{t['other']}</a></nav><button class="search-btn" id="searchOpen" type="button" data-pre="{pre}" aria-label="{'Buscar en la web' if lang == 'es' else 'Search the site'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>{'Buscar' if lang == 'es' else 'Search'}</span><kbd>/</kbd></button><button class="menu" id="menu" aria-controls="nav" aria-expanded="false">{t['menu']}</button></div></header>"""
 
 
@@ -732,7 +732,29 @@ def render_page(page, pages):
     write(key, "\n".join(out))
 
 
+def fix_headings(key, html_):
+    """Evita saltos de nivel (h1 → h3): añade un h2 oculto con un nombre útil antes del primer h3 huérfano."""
+    m = html_.find("<main")
+    if m < 0:
+        return html_
+    en = key.startswith("en/")
+    tool = (key.startswith("herramientas/") or key.startswith("en/tools/")) and not key.endswith("/_index")
+    label = ("Tool" if en else "Herramienta") if tool else ("In this section" if en else "En esta sección")
+    for _ in range(5):
+        prev, pos, hit = 0, m, None
+        for mt in re.finditer(r"<h([1-6])[\s>]", html_[m:]):
+            h = int(mt.group(1))
+            if prev and h > prev + 1:
+                hit = m + mt.start(); break
+            prev = h
+        if hit is None:
+            break
+        html_ = html_[:hit] + f'<h2 class="sr-only">{label}</h2>' + html_[hit:]
+    return html_
+
+
 def write(key, content):
+    content = fix_headings(key, content)
     path = DIST / ("index.html" if key == "index" else url_of(key) + "index.html")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")

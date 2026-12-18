@@ -8,7 +8,7 @@ rel: en/tools/home-sum-insured-calculator, en/claims/burglary, en/prevention/pre
 An inventory with photos and invoices makes a claim after a burglary, fire or flood much faster. Fill in the table and download it; **nothing is saved on this website**.
 
 <div class="tool" id="inv">
-<div class="tablewrap"><table><thead><tr><th>Item</th><th>Room</th><th>Year</th><th>Value (€)</th><th>Proof</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Room</th><th>Year</th><th>Value (€)</th><th>Proof</th><td></td></tr></thead><tbody id="invBody"></tbody></table></div>
 <p>Total value: <strong id="invTotal">€0.00</strong></p>
 <div class="btn-row"><button class="btn secondary btn-sm" type="button" id="invAdd">Add row</button><button class="btn btn-sm" type="button" id="invCsv">Download as spreadsheet (CSV)</button></div>
 </div>

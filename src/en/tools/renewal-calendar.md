@@ -12,7 +12,7 @@ In Spain, to stop a policy renewing you must give **written notice at least one 
 :::
 
 <div class="tool" id="ren">
-<div class="tablewrap"><table><thead><tr><th>Policy</th><th>Insurer</th><th>Expiry</th><th>Annual premium (€)</th><th>Last day to give notice</th><th></th></tr></thead><tbody id="renBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Policy</th><th>Insurer</th><th>Expiry</th><th>Annual premium (€)</th><th>Last day to give notice</th><td></td></tr></thead><tbody id="renBody"></tbody></table></div>
 <p>Annual spend on insurance: <strong id="renTotal">€0.00</strong></p>
 <div class="btn-row"><button class="btn secondary btn-sm" type="button" id="renAdd">Add policy</button><button class="btn btn-sm" type="button" id="renIcs">Download reminders (.ics calendar)</button></div>
 <p class="small">The file creates three reminders per policy: 60 and 45 days before the renewal date, and one week before the last day to give notice. You can import it into Google Calendar, Outlook or your phone's calendar.</p>

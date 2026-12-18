@@ -394,11 +394,12 @@ window.PSNum = (function () {
   var SYN = {};
   GROUPS.forEach(function (g) { g.forEach(function (w) { SYN[w] = (SYN[w] || []).concat(g.filter(function (x) { return x !== w; })); }); });
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function canon(s) { return s.replace(/\bv[\s\-_.]?16\b/g, "v16"); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function load() {
     if (idx) return Promise.resolve(idx);
     if (!loading) loading = fetch(pre + "assets/search-" + (EN ? "en" : "es") + ".json").then(function (r) { return r.json(); }).then(function (d) {
-      idx = d.map(function (p) { return { p: p, t: norm(p[1]), d: norm(p[2]), s: norm(p[3]), h: norm(p[4]), x: norm(p[5]) }; });
+      idx = d.map(function (p) { return { p: p, t: canon(norm(p[1])), d: canon(norm(p[2])), s: canon(norm(p[3])), h: canon(norm(p[4])), x: canon(norm(p[5])) }; });
       var seen = {};
       idx.forEach(function (it) { (it.t + " " + it.h + " " + it.d + " " + it.x).split(/[^a-z0-9ñ]+/).forEach(function (w) { if (w.length > 3) seen[w] = (seen[w] || 0) + 1; }); });
       vocab = Object.keys(seen).map(function (w) { return [w, seen[w]]; });
@@ -476,7 +477,7 @@ window.PSNum = (function () {
     return w.replace(/ciones$/, "cion").replace(/(es|s)$/, "");
   }
   function compute(raw) {
-    var v = norm(raw).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
+    var v = canon(norm(raw)).replace(/[^a-z0-9ñ\s-]/g, " ").trim();
     if (!v) return Promise.resolve(null);
     return load().then(function (list) {
       var stop = EN ? /^(the|a|an|of|to|in|on|for|and|or|my|is|what|how|do|does|i|if|can|it|with|me|want|wants|happens|should|not|no)$/ : /^(el|la|los|las|de|del|un|una|unos|unas|y|o|en|a|al|mi|mis|que|como|por|para|se|es|lo|le|me|si|con|su|sus|hay|puede|pueden|debo|tengo|qué|cuando|hago|hacer|quiere|quieren|tiene|tienen|ocurre|esta|estoy|muy|mas|no)$/;
@@ -499,6 +500,19 @@ window.PSNum = (function () {
         loose = true;
         scored = list.map(function (it) { var t = 0, n = 0; terms.forEach(function (x) { var c = score(it, [x]); if (c) { t += c; n++; } }); return { it: it, s: t * n }; }).filter(function (h) { return h.s > 0; });
       }
+      /* Intenciones claras: dar de baja o no renovar un seguro (no confundir con cancelar un viaje o un vuelo) */
+      var INT = EN
+        ? [{ re: /\b(cancel+(ing|ation)?|terminat\w*|end|stop|quit|get out of|not renew\w*)\b/, no: /\b(trip|travel|flight|holiday)\b/, go: { "en/rights/cancelling-a-policy/": 400, "en/tools/renewal-calendar/": 120, "en/tools/letter-templates/": 110, "en/rights/cooling-off-period/": 90 } }]
+        : [{ re: /\b(cancel\w*|anul\w*|rescind\w*|resolver|baja|no renov\w*|quitar(me)?|desist\w*)\b/, no: /\b(viaje\w*|vuelo\w*|laboral|autonomo\w*|incapacidad|it)\b/, go: { "derechos/dar-de-baja-un-seguro/": 400, "herramientas/calendario-de-renovaciones/": 120, "herramientas/modelos-de-carta/": 110, "derechos/desistimiento-y-contratacion-a-distancia/": 90 } }];
+      INT.forEach(function (r) {
+        if (!r.re.test(v) || r.no.test(v)) return;
+        Object.keys(r.go).forEach(function (url) {
+          var h = scored.filter(function (x) { return x.it.p[0] === url; })[0];
+          if (!h) { var it = list.filter(function (x) { return x.p[0] === url; })[0]; if (!it) return; h = { it: it, s: 0 }; scored.push(h); }
+          h.s += r.go[url];
+        });
+        loose = false;
+      });
       return { hits: scored.sort(function (a, b) { return b.s - a.s; }), terms: terms, fixed: fixed, loose: loose };
     });
   }
@@ -908,7 +922,7 @@ window.PSNum = (function () {
   var CHECK = [[L("Coberturas y capitales", "Cover and limits"), L("Qué protege", "What it protects")], [L("Exclusiones", "Exclusions"), L("Qué deja fuera", "What it leaves out")], [L("Franquicia", "Excess"), L("Qué pagas tú", "What you pay")], [L("Renovación", "Renewal"), L("Cómo salir a tiempo", "How to leave in time")]];
   var logo = '<span class="pm-logo">prevenir<i>.si</i></span>';
   box.innerHTML =
-    '<div class="pm-stage" role="img" aria-label="' + L("Animación: qué ofrece prevenir.si", "Animation: what prevenir.si offers") + '">' +
+    '<div class="pm-stage" role="group" aria-label="' + L("Animación: qué ofrece prevenir.si", "Animation: what prevenir.si offers") + '">' +
     '<div class="pm-bg"><i class="pm-b1"></i><i class="pm-b2"></i></div>' +
     '<section class="pm-sc" data-d="4.2"><div class="pm-c">' + logo + '<h2 class="pm-h">' + words(L("Seguros,<br>con las cosas <em>claras.</em>", "Insurance,<br>made <em>clear.</em>")) + "</h2></div></section>" +
     '<section class="pm-sc" data-d="3.6"><div class="pm-c"><h2 class="pm-h">' + words(L("¿Sabes qué<br>cubre tu <em>seguro?</em>", "Do you know<br>what your <em>policy</em><br>covers?")) + "</h2></div></section>" +
@@ -983,4 +997,21 @@ window.PSNum = (function () {
   };
   document.addEventListener("input", function (e) { upd(e.target); });
   document.addEventListener("change", function (e) { upd(e.target); });
+})();
+
+/* Campos dentro de tablas: nombre accesible a partir de la fila y la columna (p. ej. «Prima mensual (€) · Oferta 2»). */
+(function () {
+  var name = function (el) {
+    if (el.getAttribute("aria-label") || el.closest("label") || (el.id && document.querySelector('label[for="' + el.id + '"]'))) return;
+    var td = el.closest("td,th"), tr = el.closest("tr"), table = el.closest("table");
+    if (!td || !tr || !table) return;
+    var row = tr.querySelector('th[scope="row"]'), idx = Array.prototype.indexOf.call(tr.children, td);
+    var head = table.tHead && table.tHead.rows[0] && table.tHead.rows[0].children[idx];
+    var parts = [row && row.textContent.trim(), head && head.textContent.trim()].filter(Boolean);
+    if (!parts.length && el.placeholder) parts.push(el.placeholder);
+    if (parts.length) el.setAttribute("aria-label", parts.join(" · "));
+  };
+  var all = function (root) { Array.prototype.forEach.call((root || document).querySelectorAll("table input, table select, table textarea"), name); };
+  all();
+  new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) all(n.parentNode || n); }); }); }).observe(document.body, { childList: true, subtree: true });
 })();

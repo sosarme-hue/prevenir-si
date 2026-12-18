@@ -11,7 +11,7 @@ En España, para no renovar un seguro hay que avisar **por escrito al menos un m
 :::
 
 <div class="tool" id="ren">
-<div class="tablewrap"><table><thead><tr><th>Seguro</th><th>Entidad</th><th>Vencimiento</th><th>Prima anual (€)</th><th>Último día para avisar</th><th></th></tr></thead><tbody id="renBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Seguro</th><th>Entidad</th><th>Vencimiento</th><th>Prima anual (€)</th><th>Último día para avisar</th><td></td></tr></thead><tbody id="renBody"></tbody></table></div>
 <p>Gasto anual en seguros: <strong id="renTotal">0,00 €</strong></p>
 <div class="btn-row"><button class="btn secondary btn-sm" type="button" id="renAdd">Añadir seguro</button><button class="btn btn-sm" type="button" id="renIcs">Descargar recordatorios (calendario .ics)</button></div>
 <p class="small">El archivo crea tres recordatorios por seguro: a los 60 y a los 45 días del vencimiento, y una semana antes del último día para avisar. Puedes importarlo en Google Calendar, Outlook o el calendario del móvil.</p>

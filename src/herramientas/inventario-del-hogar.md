@@ -7,7 +7,7 @@ rel: herramientas/calculadora-del-hogar, siniestros/robo-en-casa, prevencion/rob
 Un inventario con fotos y facturas acelera muchísimo la indemnización tras un robo, un incendio o una inundación. Rellena la tabla y descárgala; **no se guarda nada en esta web**.
 
 <div class="tool" id="inv">
-<div class="tablewrap"><table><thead><tr><th>Objeto</th><th>Estancia</th><th>Año</th><th>Valor (€)</th><th>Justificante</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Objeto</th><th>Estancia</th><th>Año</th><th>Valor (€)</th><th>Justificante</th><td></td></tr></thead><tbody id="invBody"></tbody></table></div>
 <p>Valor total: <strong id="invTotal">0,00 €</strong></p>
 <div class="btn-row"><button class="btn secondary btn-sm" type="button" id="invAdd">Añadir fila</button><button class="btn btn-sm" type="button" id="invCsv">Descargar en hoja de cálculo (CSV)</button></div>
 </div>
