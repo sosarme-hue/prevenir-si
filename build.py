@@ -152,6 +152,8 @@ LAWS = [  # (patrón, url, organismo)
     (r"Real Decreto 517/2024|Royal Decree 517/2024", BOE + "BOE-A-2024-11377", "dgsfp"),
     (r"Real Decreto 1155/2024|Royal Decree 1155/2024", BOE + "BOE-A-2024-24099", "dgsfp"),
     (r"Ley 26/2007|Law 26/2007", BOE + "BOE-A-2007-18475", "dgsfp"),
+    (r"Ley 43/2003|Law 43/2003", BOE + "BOE-A-2003-21339", ""),
+    (r"Ley 41/2002|Law 41/2002", BOE + "BOE-A-2002-22188", ""),
     (r"Real Decreto Legislativo 6/2015|Royal Legislative Decree 6/2015", BOE + "BOE-A-2015-11722", ""),
     (r"Código Penal|Criminal Code", BOE + "BOE-A-1995-25444", ""),
     (r"Ley 1/2000|Law 1/2000", BOE + "BOE-A-2000-323", ""),
@@ -360,6 +362,10 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "siniestros/incendio-forestal-cerca-de-casa": "hogar", "siniestros/escape-de-gas-o-explosion": "hogar", "siniestros/vandalismo-disturbios-y-terrorismo": "negocio",
+    "siniestros/terremoto": "hogar", "siniestros/accidente-en-la-piscina": "comunidad", "siniestros/caida-de-una-persona-mayor": "dependencia",
+    "siniestros/robo-en-trastero-o-garaje": "hogar", "siniestros/accidente-de-moto": "coche", "siniestros/cancelar-un-viaje-por-enfermedad": "viaje",
+    "siniestros/seguro-de-salud-rechaza-una-prueba": "salud", "siniestros/accidente-con-un-vehiculo-extranjero": "coche", "siniestros/dano-por-una-atencion-sanitaria": "salud",
     "siniestros/accidente-con-un-animal-en-la-carretera": "coche", "siniestros/averia-de-caldera-o-electrodomestico": "hogar", "siniestros/cerrajero-y-urgencias-del-hogar": "hogar",
     "siniestros/tiron-o-atraco-en-la-calle": "viaje", "siniestros/siniestro-en-el-negocio": "negocio", "siniestros/accidente-de-trabajo": "accidentes",
     "siniestros/mascota-enferma-o-accidentada": "mascotas", "siniestros/averia-o-pinchazo-en-carretera": "coche",
