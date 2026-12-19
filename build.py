@@ -382,6 +382,7 @@ def crumbs(page, pages, depth):
 
 # Fotos (Unsplash, licencia libre, sin créditos visibles), por clave en castellano
 IMG = {
+    "blog/2026-12-19-viajar-en-coche-en-navidad-nieve-y-cadenas": "p/blog-viajar-en-coche-nieve",
     "blog/2026-12-18-compras-de-navidad-sin-sustos": "p/blog-compras-de-navidad",
     "seguros": "portada",
     "siniestros": "siniestros",
